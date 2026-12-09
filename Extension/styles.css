@@ -77,8 +77,20 @@
 
 .rukopis-actions {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   gap: 4px;
+}
+
+.rukopis-actions .rukopis-btn {
+  flex: 0 0 auto;
+  padding: 5px 6px;
+}
+
+#rk-add-tab {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .rukopis-btn {

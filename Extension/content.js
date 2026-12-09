@@ -5,15 +5,123 @@
   const STORAGE_KEY = `rukopis_${docId}`;
   const isMac = /Mac|iPhone|iPad|iPod/i.test(navigator.platform || navigator.userAgent);
 
-  // Локализация через chrome.i18n
+  // Локализация через chrome.i18n + встроенный фолбэк
+  const FALLBACK_I18N = {
+    ru: {
+      collapsePanel: 'Свернуть панель',
+      expandPanel: 'Развернуть панель',
+      collapseTabTitle: 'Свернуть / развернуть вкладку',
+      refreshTreeTitle: 'Обновить структуру и подсчёт слов',
+      addTabBtn: '+ Вкладка',
+      addH1Btn: '+ H1',
+      addH2Btn: '+ H2',
+      addH3Btn: '+ H3',
+      initStructureBtn: '✨ Подхватить текст',
+      initStructureTitle: 'Переименовать «Вкладка 1» в «Рукопись»',
+      folderManuscript: 'Рукопись',
+      exportTitle: 'Экспорт (Чистовик)',
+      exportHint: 'Скачивает вкладку «Рукопись» через меню Google Docs.',
+      exportDocx: '.docx',
+      exportRtf: '.rtf',
+      exportTxt: '.txt',
+      hudTheme: 'Тема',
+      hudTypewriter: 'Машинка',
+      hudSound: 'Звук',
+      hudSoundTitle: 'Звук клавиш',
+      hudExit: 'Выход (Esc)',
+      focusStatsWords: 'Статистика: $1 слов',
+      focusStatsChars: 'Статистика: $1 символов',
+      focusStatsSelectionWords: 'Статистика: $1 слов (выделено)',
+      focusStatsSelectionChars: 'Статистика: $1 символов (выделено)',
+      focusStatsTitle: 'Клик: слова / символы / скрыть',
+      statusReady: 'Готово',
+      wordsShort: '$1 сл.',
+      wordsTotalTitle: 'Слов в активной вкладке',
+      statusClickDoc: 'Кликните в текст документа',
+      statusStructureReady: 'Структура уже настроена',
+      statusExporting: 'Собираем чистовик...',
+      statusTabAdded: 'Новая вкладка добавлена',
+      statusAddTabNotFound: 'Кнопка добавления вкладки не найдена',
+      statusHeadingAdded: 'Заголовок H$1 добавлен',
+      statusTabRenamed: 'Вкладка переименована в «$1»',
+      statusNoDefaultTab: 'Пользовательские названия вкладок сохранены',
+      statusEmptyTree: 'Вкладки или заголовки не найдены',
+      statusExportStarted: 'Экспорт вкладки «$1» запущен',
+      statusExportMenuNotFound: 'Не удалось открыть меню Файл → Скачать',
+      statusExportError: 'Ошибка экспорта: $1'
+    },
+    en: {
+      collapsePanel: 'Collapse panel',
+      expandPanel: 'Expand panel',
+      collapseTabTitle: 'Collapse / expand tab',
+      refreshTreeTitle: 'Refresh structure and word count',
+      addTabBtn: '+ Tab',
+      addH1Btn: '+ H1',
+      addH2Btn: '+ H2',
+      addH3Btn: '+ H3',
+      initStructureBtn: '✨ Sync Manuscript',
+      initStructureTitle: 'Rename default “Tab 1” to “Manuscript”',
+      folderManuscript: 'Manuscript',
+      exportTitle: 'Export (Clean)',
+      exportHint: 'Downloads the “Manuscript” tab via Google Docs menu.',
+      exportDocx: '.docx',
+      exportRtf: '.rtf',
+      exportTxt: '.txt',
+      hudTheme: 'Theme',
+      hudTypewriter: 'Typewriter',
+      hudSound: 'Sound',
+      hudSoundTitle: 'Keystroke sounds',
+      hudExit: 'Exit (Esc)',
+      focusStatsWords: 'Stats: $1 words',
+      focusStatsChars: 'Stats: $1 chars',
+      focusStatsSelectionWords: 'Stats: $1 words (selected)',
+      focusStatsSelectionChars: 'Stats: $1 chars (selected)',
+      focusStatsTitle: 'Click to cycle: words / chars / hide',
+      statusReady: 'Ready',
+      wordsShort: '$1 w.',
+      wordsTotalTitle: 'Words in active tab',
+      statusClickDoc: 'Click inside the document first',
+      statusStructureReady: 'Structure is already set up',
+      statusExporting: 'Building clean copy...',
+      statusTabAdded: 'New tab added',
+      statusAddTabNotFound: 'Add tab button not found',
+      statusHeadingAdded: 'Heading H$1 added',
+      statusTabRenamed: 'Tab renamed to “$1”',
+      statusNoDefaultTab: 'Custom tab names preserved',
+      statusEmptyTree: 'No tabs or headings detected yet',
+      statusExportStarted: 'Export started for “$1”',
+      statusExportMenuNotFound: 'Could not open File → Download menu',
+      statusExportError: 'Export error: $1'
+    }
+  };
+
+  function getFallbackLang() {
+    let uiLang = '';
+    try {
+      uiLang = chrome.i18n?.getUILanguage?.() || '';
+    } catch {
+      uiLang = '';
+    }
+    const lang = (uiLang || document.documentElement?.lang || navigator.language || 'en').toLowerCase();
+    return lang.startsWith('ru') ? 'ru' : 'en';
+  }
+
   function t(key, ...subs) {
     try {
-      const msg = chrome.i18n?.getMessage?.(key, subs.map(String));
+      const args = subs.map(String);
+      const msg = args.length
+        ? chrome.i18n?.getMessage?.(key, args)
+        : chrome.i18n?.getMessage?.(key);
       if (msg) return msg;
     } catch {
       // Fallback
     }
-    return key;
+    const dict = FALLBACK_I18N[getFallbackLang()] || FALLBACK_I18N.en;
+    let template = dict[key] || key;
+    subs.forEach((val, idx) => {
+      template = template.replace(new RegExp(`\\$${idx + 1}`, 'g'), String(val));
+    });
+    return template;
   }
 
   const FOLDER_MANUSCRIPT = t('folderManuscript');
@@ -106,6 +214,8 @@
   }
 
   // === Инициализация ===
+  if (!chrome?.runtime?.id) return;
+
   safeStorageGet(STORAGE_KEY, (res) => {
     if (res && res[STORAGE_KEY]) {
       Object.assign(state, res[STORAGE_KEY]);
@@ -115,6 +225,7 @@
     observeOutline();
     syncScenesTree();
     refreshWordCounts();
+    watchLateDocsMount();
   });
 
   function setStatus(msg) {
@@ -581,13 +692,52 @@
   // === Наблюдение за структурой и подсчёт слов ===
   function observeOutline() {
     const container = document.querySelector(SEL.outlineContainer);
-    if (!container || outlineObserver) return;
+    if (!container || outlineObserver) return false;
     outlineObserver = new MutationObserver(() => {
       if (document.hidden) return;
       syncScenesTree();
       scheduleDebouncedWordCount();
     });
     outlineObserver.observe(container, { childList: true, subtree: true, characterData: true });
+    return true;
+  }
+
+  function watchLateDocsMount() {
+    if (outlineObserver && document.querySelector(SEL.iframe)) return;
+
+    let bootstrapTimer = null;
+    const tryAttach = () => {
+      attachIframeListeners();
+      const attachedOutline = observeOutline();
+      syncScenesTree();
+      if (attachedOutline && document.querySelector(SEL.iframe)) {
+        refreshWordCounts();
+        return true;
+      }
+      return false;
+    };
+
+    const bodyObserver = new MutationObserver(() => {
+      clearTimeout(bootstrapTimer);
+      bootstrapTimer = setTimeout(() => {
+        if (tryAttach()) {
+          bodyObserver.disconnect();
+        }
+      }, 150);
+    });
+
+    if (document.body) {
+      bodyObserver.observe(document.body, { childList: true, subtree: true });
+    }
+
+    setTimeout(() => {
+      tryAttach();
+    }, 1200);
+
+    setTimeout(() => {
+      tryAttach();
+      bodyObserver.disconnect();
+    }, 10000);
   }
 
   function scheduleDebouncedWordCount() {
