@@ -1,0 +1,30 @@
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+
+# Build & Chrome Web Store packages
+*.zip
+*.crx
+*.pem
+Extension.zip
+dist/
+build/
+
+# Secrets & deployment configs
+.env
+.env.*
+.clasp.json
+credentials.json
+token.json
+
+# Editors & IDEs
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Logs & dependencies
+node_modules/
+*.log

@@ -1,0 +1,131 @@
+{
+  "extName": {
+    "message": "GWriter: Фокус-режим для Google Docs"
+  },
+  "extDesc": {
+    "message": "Превратите ваши Google Документы в удобный писательский инструмент: включите режим фокуса и управляйте структурой рукописи."
+  },
+  "collapsePanel": {
+    "message": "Свернуть панель"
+  },
+  "expandPanel": {
+    "message": "Развернуть панель"
+  },
+  "collapseTabTitle": {
+    "message": "Свернуть / развернуть вкладку"
+  },
+  "refreshTreeTitle": {
+    "message": "Обновить структуру и подсчёт слов"
+  },
+  "addTabBtn": {
+    "message": "+ Вкладка"
+  },
+  "addH1Btn": {
+    "message": "+ H1"
+  },
+  "addH2Btn": {
+    "message": "+ H2"
+  },
+  "addH3Btn": {
+    "message": "+ H3"
+  },
+  "initStructureBtn": {
+    "message": "✨ Подхватить текст"
+  },
+  "initStructureTitle": {
+    "message": "Переименовать «Вкладка 1» в «Рукопись»"
+  },
+  "folderManuscript": {
+    "message": "Рукопись"
+  },
+  "exportTitle": {
+    "message": "Экспорт (Чистовик)"
+  },
+  "exportHint": {
+    "message": "Скачивает вкладку «Рукопись» через меню Google Docs."
+  },
+  "exportDocx": {
+    "message": ".docx"
+  },
+  "exportRtf": {
+    "message": ".rtf"
+  },
+  "exportTxt": {
+    "message": ".txt"
+  },
+  "hudTheme": {
+    "message": "Тема"
+  },
+  "hudTypewriter": {
+    "message": "Машинка"
+  },
+  "hudSound": {
+    "message": "Звук"
+  },
+  "hudSoundTitle": {
+    "message": "Звук клавиш"
+  },
+  "hudExit": {
+    "message": "Выход (Esc)"
+  },
+  "focusStatsWords": {
+    "message": "Статистика: $1 слов"
+  },
+  "focusStatsChars": {
+    "message": "Статистика: $1 символов"
+  },
+  "focusStatsSelectionWords": {
+    "message": "Статистика: $1 слов (выделено)"
+  },
+  "focusStatsSelectionChars": {
+    "message": "Статистика: $1 символов (выделено)"
+  },
+  "focusStatsTitle": {
+    "message": "Клик: слова / символы / скрыть"
+  },
+  "statusReady": {
+    "message": "Готово"
+  },
+  "wordsShort": {
+    "message": "$1 сл."
+  },
+  "wordsTotalTitle": {
+    "message": "Слов в активной вкладке"
+  },
+  "statusClickDoc": {
+    "message": "Кликните в текст документа"
+  },
+  "statusStructureReady": {
+    "message": "Структура уже настроена"
+  },
+  "statusExporting": {
+    "message": "Собираем чистовик..."
+  },
+  "statusTabAdded": {
+    "message": "Новая вкладка добавлена"
+  },
+  "statusAddTabNotFound": {
+    "message": "Кнопка добавления вкладки не найдена"
+  },
+  "statusHeadingAdded": {
+    "message": "Заголовок H$1 добавлен"
+  },
+  "statusTabRenamed": {
+    "message": "Вкладка переименована в «$1»"
+  },
+  "statusNoDefaultTab": {
+    "message": "Пользовательские названия вкладок сохранены"
+  },
+  "statusEmptyTree": {
+    "message": "Вкладки или заголовки не найдены"
+  },
+  "statusExportStarted": {
+    "message": "Экспорт вкладки «$1» запущен"
+  },
+  "statusExportMenuNotFound": {
+    "message": "Не удалось открыть меню Файл → Скачать"
+  },
+  "statusExportError": {
+    "message": "Ошибка экспорта: $1"
+  }
+}

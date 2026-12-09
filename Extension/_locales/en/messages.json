@@ -1,0 +1,131 @@
+{
+  "extName": {
+    "message": "GWriter: Focus Mode for Google Docs"
+  },
+  "extDesc": {
+    "message": "Turn your Google Docs into a clean writing tool: switch on Focus Mode and manage your manuscript structure on the fly."
+  },
+  "collapsePanel": {
+    "message": "Collapse panel"
+  },
+  "expandPanel": {
+    "message": "Expand panel"
+  },
+  "collapseTabTitle": {
+    "message": "Collapse / expand tab"
+  },
+  "refreshTreeTitle": {
+    "message": "Refresh structure and word count"
+  },
+  "addTabBtn": {
+    "message": "+ Tab"
+  },
+  "addH1Btn": {
+    "message": "+ H1"
+  },
+  "addH2Btn": {
+    "message": "+ H2"
+  },
+  "addH3Btn": {
+    "message": "+ H3"
+  },
+  "initStructureBtn": {
+    "message": "✨ Sync Manuscript"
+  },
+  "initStructureTitle": {
+    "message": "Rename default “Tab 1” to “Manuscript”"
+  },
+  "folderManuscript": {
+    "message": "Manuscript"
+  },
+  "exportTitle": {
+    "message": "Export (Clean)"
+  },
+  "exportHint": {
+    "message": "Downloads the “Manuscript” tab via Google Docs menu."
+  },
+  "exportDocx": {
+    "message": ".docx"
+  },
+  "exportRtf": {
+    "message": ".rtf"
+  },
+  "exportTxt": {
+    "message": ".txt"
+  },
+  "hudTheme": {
+    "message": "Theme"
+  },
+  "hudTypewriter": {
+    "message": "Typewriter"
+  },
+  "hudSound": {
+    "message": "Sound"
+  },
+  "hudSoundTitle": {
+    "message": "Keystroke sounds"
+  },
+  "hudExit": {
+    "message": "Exit (Esc)"
+  },
+  "focusStatsWords": {
+    "message": "Stats: $1 words"
+  },
+  "focusStatsChars": {
+    "message": "Stats: $1 chars"
+  },
+  "focusStatsSelectionWords": {
+    "message": "Stats: $1 words (selected)"
+  },
+  "focusStatsSelectionChars": {
+    "message": "Stats: $1 chars (selected)"
+  },
+  "focusStatsTitle": {
+    "message": "Click to cycle: words / chars / hide"
+  },
+  "statusReady": {
+    "message": "Ready"
+  },
+  "wordsShort": {
+    "message": "$1 w."
+  },
+  "wordsTotalTitle": {
+    "message": "Words in active tab"
+  },
+  "statusClickDoc": {
+    "message": "Click inside the document first"
+  },
+  "statusStructureReady": {
+    "message": "Structure is already set up"
+  },
+  "statusExporting": {
+    "message": "Building clean copy..."
+  },
+  "statusTabAdded": {
+    "message": "New tab added"
+  },
+  "statusAddTabNotFound": {
+    "message": "Add tab button not found"
+  },
+  "statusHeadingAdded": {
+    "message": "Heading H$1 added"
+  },
+  "statusTabRenamed": {
+    "message": "Tab renamed to “$1”"
+  },
+  "statusNoDefaultTab": {
+    "message": "Custom tab names preserved"
+  },
+  "statusEmptyTree": {
+    "message": "No tabs or headings detected yet"
+  },
+  "statusExportStarted": {
+    "message": "Export started for “$1”"
+  },
+  "statusExportMenuNotFound": {
+    "message": "Could not open File → Download menu"
+  },
+  "statusExportError": {
+    "message": "Export error: $1"
+  }
+}

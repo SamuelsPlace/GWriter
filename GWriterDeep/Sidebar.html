@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <base target="_top">
+  <style>
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: 13px;
+      color: #202124;
+      margin: 0;
+      padding: 12px;
+      background: #f8f9fa;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .card {
+      background: #fff;
+      border: 1px solid #e0e0e0;
+      border-radius: 8px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .title {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: #5f6368;
+      margin: 0 0 2px;
+    }
+    .hint {
+      font-size: 11px;
+      color: #5f6368;
+      margin: 0;
+      line-height: 1.35;
+    }
+    button {
+      width: 100%;
+      text-align: left;
+      padding: 7px 10px;
+      border: 1px solid #dadce0;
+      border-radius: 6px;
+      background: #fff;
+      color: #202124;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    button:hover {
+      background: #e8f0fe;
+      border-color: #1a73e8;
+    }
+    button:disabled {
+      opacity: 0.55;
+      cursor: wait;
+    }
+    select {
+      width: 100%;
+      padding: 6px 8px;
+      border: 1px solid #dadce0;
+      border-radius: 6px;
+      font-size: 12px;
+      background: #fff;
+    }
+    #bib-list {
+      max-height: 180px;
+      overflow-y: auto;
+      font-size: 11px;
+      display: none;
+      flex-direction: column;
+      gap: 4px;
+      padding-top: 4px;
+    }
+    #bib-list a {
+      color: #1a73e8;
+      text-decoration: none;
+      word-break: break-word;
+    }
+    #status {
+      font-size: 11px;
+      color: #5f6368;
+      min-height: 18px;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <p class="title">Форматирование / Formatting</p>
+    <p class="hint">Обновляет обычный текст и поля страницы, не затрагивая заголовки.</p>
+    <button onclick="runPreset('manuscript')">Издательство / Manuscript (Times 12pt)</button>
+    <button onclick="runPreset('book')">Книга / Book (Georgia 11pt)</button>
+    <button onclick="runPreset('web')">Веб / Light Novel (Arial 12pt)</button>
+    <button onclick="runPreset('academic')">Научная / Academic (ГОСТ / APA)</button>
+    <button onclick="runPreset('screenplay')">Сценарий / Screenplay (Courier 12pt)</button>
+  </div>
+
+  <div class="card">
+    <p class="title">Оформление диалогов / Dialogues</p>
+    <p class="hint">Применяется к выделенному тексту.</p>
+    <button onclick="runDialogues('ru')">🇷🇺 Русская система (— Реплика)</button>
+    <button onclick="runDialogues('en')">🇬🇧 English style (“Quote”)</button>
+  </div>
+
+  <div class="card">
+    <p class="title">Источники и Список литературы</p>
+    <select id="bib-style">
+      <option value="gost">ГОСТ Р 7.0.5-2008</option>
+      <option value="apa">APA 7th</option>
+      <option value="chicago">Chicago</option>
+    </select>
+    <button onclick="runSources(true)">Сформировать и вставить в конец</button>
+    <button onclick="runSources(false)">Только собрать список</button>
+    <div id="bib-list"></div>
+  </div>
+
+  <div id="status">Готово</div>
+
+  <script>
+    function setBusy(busy, msg) {
+      document.querySelectorAll('button').forEach((b) => { b.disabled = busy; });
+      if (msg) document.getElementById('status').textContent = msg;
+    }
+
+    function runPreset(key) {
+      setBusy(true, 'Применяю пресет...');
+      google.script.run
+        .withSuccessHandler((res) => {
+          setBusy(false, 'Пресет «' + res.label + '» применён (' + res.updatedParagraphs + ' абз.).');
+        })
+        .withFailureHandler((err) => {
+          setBusy(false, 'Ошибка: ' + (err.message || err));
+        })
+        .applyPreset(key);
+    }
+
+    function runDialogues(lang) {
+      setBusy(true, 'Форматирую диалоги...');
+      google.script.run
+        .withSuccessHandler((res) => {
+          if (!res.ok) {
+            setBusy(false, 'Выделите фрагмент текста в документе.');
+            return;
+          }
+          setBusy(false, 'Диалоги (' + lang.toUpperCase() + ') применены.');
+        })
+        .withFailureHandler((err) => {
+          setBusy(false, 'Ошибка: ' + (err.message || err));
+        })
+        .formatDialogues(lang);
+    }
+
+    function runSources(insertAtEnd) {
+      const style = document.getElementById('bib-style').value;
+      setBusy(true, 'Анализ источников...');
+      google.script.run
+        .withSuccessHandler((res) => {
+          const list = document.getElementById('bib-list');
+          list.innerHTML = '';
+          if (!res.items || res.items.length === 0) {
+            list.style.display = 'none';
+            setBusy(false, 'Источники и ссылки не найдены.');
+            return;
+          }
+          res.items.forEach((item) => {
+            if (item.url) {
+              const a = document.createElement('a');
+              a.href = item.url;
+              a.target = '_blank';
+              a.textContent = item.line;
+              list.appendChild(a);
+            } else {
+              const div = document.createElement('div');
+              div.textContent = item.line;
+              list.appendChild(div);
+            }
+          });
+          list.style.display = 'flex';
+          setBusy(false, 'Найдено источников: ' + res.items.length);
+        })
+        .withFailureHandler((err) => {
+          setBusy(false, 'Ошибка: ' + (err.message || err));
+        })
+        .collectSources(style, insertAtEnd);
+    }
+  </script>
+</body>
+</html>
