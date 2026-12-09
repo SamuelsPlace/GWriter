@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Privacy Policy — GWriter</title>
+  <meta name="description" content="Privacy Policy for the GWriter Chrome extension.">
+  <link rel="icon" type="image/png" href="assets/icon-32.png">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a class="brand" href="index.html">
+        <img src="assets/icon-128.png" alt="GWriter">
+        <span>GWriter</span>
+      </a>
+      <div class="nav-right">
+        <nav class="nav-links">
+          <a href="index.html" data-i18n="navHome">Home</a>
+          <a href="https://github.com/SamuelsPlace/gwriter" target="_blank" rel="noopener noreferrer">GitHub</a>
+        </nav>
+        <div class="lang-switch" aria-label="Language">
+          <button type="button" data-lang="en" class="active">EN</button>
+          <button type="button" data-lang="ru">RU</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <article class="policy-box">
+      <h1 data-i18n="title">Privacy Policy</h1>
+      <p class="policy-meta" data-i18n="updated">Last updated: December 9, 2026</p>
+
+      <p data-i18n="intro">
+        GWriter ("Focus Mode for Google Docs") is an open-source browser extension designed to provide a distraction-free writing environment and document structure sidebar inside Google Docs. Your privacy is fundamental to how GWriter works.
+      </p>
+
+      <h2 data-i18n="s1Title">1. Data Collection and External Servers</h2>
+      <p data-i18n="s1Body">
+        GWriter does NOT collect, transmit, sell, or share any personal information, Google account credentials, document contents, keystrokes, browsing history, or usage analytics. The extension makes zero requests to external or third-party servers.
+      </p>
+
+      <h2 data-i18n="s2Title">2. Local Browser Storage</h2>
+      <p data-i18n="s2Body">GWriter uses the browser's built-in storage APIs strictly on your device:</p>
+      <ul>
+        <li data-i18n="s2Li1"><strong>chrome.storage.local</strong>: Stores your UI preferences per document ID (such as Focus Mode theme, typewriter scrolling toggle, sound toggle, sidebar collapse state, collapsed tab states, and stats display mode).</li>
+        <li data-i18n="s2Li2"><strong>chrome.storage.session</strong>: Temporarily remembers your browser window state (e.g., normal vs. maximized) while Focus Mode fullscreen is active so it can be restored when you exit Focus Mode.</li>
+      </ul>
+
+      <h2 data-i18n="s3Title">3. Website Access Scope</h2>
+      <p data-i18n="s3Body">
+        GWriter's content script runs exclusively on opened Google Docs document pages (<code>https://docs.google.com/document/d/*</code> and <code>https://docs.google.com/document/u/*/d/*</code>). It does not run on the Google Docs document list page or any other websites. All document outline parsing, word/character counting, and export actions happen locally in your browser tab using Google Docs' own interface.
+      </p>
+
+      <h2 data-i18n="s4Title">4. Permissions</h2>
+      <ul>
+        <li data-i18n="s4Li1"><strong>storage</strong>: Required solely to persist your local UI settings in the browser.</li>
+      </ul>
+
+      <h2 data-i18n="s5Title">5. Third-Party Services &amp; Tracking</h2>
+      <p data-i18n="s5Body">
+        GWriter uses no third-party analytics, crash reporters, ad networks, or remote scripts.
+      </p>
+
+      <h2 data-i18n="s6Title">6. Contact &amp; Source Code</h2>
+      <p>
+        <span data-i18n="s6Body">GWriter is open source under the MIT License. You can inspect the full source code or reach out for support via</span>
+        <a href="https://github.com/SamuelsPlace/gwriter/issues" target="_blank" rel="noopener noreferrer">GitHub Issues</a>.
+      </p>
+    </article>
+  </main>
+
+  <footer class="container footer">
+    <span data-i18n="footerCopy">© 2026 GWriter · Open Source (MIT License)</span>
+    <div class="footer-links">
+      <a href="index.html" data-i18n="navHome">Home</a>
+      <a href="https://github.com/SamuelsPlace/gwriter" target="_blank" rel="noopener noreferrer">GitHub</a>
+    </div>
+  </footer>
+
+  <script src="i18n.js"></script>
+  <script>
+    initI18n({
+      en: {
+        navHome: 'Home',
+        title: 'Privacy Policy',
+        updated: 'Last updated: December 9, 2026',
+        intro: 'GWriter ("Focus Mode for Google Docs") is an open-source browser extension designed to provide a distraction-free writing environment and document structure sidebar inside Google Docs. Your privacy is fundamental to how GWriter works.',
+        s1Title: '1. Data Collection and External Servers',
+        s1Body: 'GWriter does NOT collect, transmit, sell, or share any personal information, Google account credentials, document contents, keystrokes, browsing history, or usage analytics. The extension makes zero requests to external or third-party servers.',
+        s2Title: '2. Local Browser Storage',
+        s2Body: "GWriter uses the browser's built-in storage APIs strictly on your device:",
+        s2Li1: 'chrome.storage.local: Stores your UI preferences per document ID (such as Focus Mode theme, typewriter scrolling toggle, sound toggle, sidebar collapse state, collapsed tab states, and stats display mode).',
+        s2Li2: 'chrome.storage.session: Temporarily remembers your browser window state (e.g., normal vs. maximized) while Focus Mode fullscreen is active so it can be restored when you exit Focus Mode.',
+        s3Title: '3. Website Access Scope',
+        s3Body: "GWriter's content script runs exclusively on opened Google Docs document pages (https://docs.google.com/document/d/* and https://docs.google.com/document/u/*/d/*). It does not run on the Google Docs document list page or any other websites. All document outline parsing, word/character counting, and export actions happen locally in your browser tab using Google Docs' own interface.",
+        s4Title: '4. Permissions',
+        s4Li1: 'storage: Required solely to persist your local UI settings in the browser.',
+        s5Title: '5. Third-Party Services & Tracking',
+        s5Body: 'GWriter uses no third-party analytics, crash reporters, ad networks, or remote scripts.',
+        s6Title: '6. Contact & Source Code',
+        s6Body: 'GWriter is open source under the MIT License. You can inspect the full source code or reach out for support via',
+        footerCopy: '© 2026 GWriter · Open Source (MIT License)'
+      },
+      ru: {
+        navHome: 'Главная',
+        title: 'Политика конфиденциальности',
+        updated: 'Последнее обновление: 9 декабря 2026 г.',
+        intro: 'GWriter («Фокус-режим для Google Docs») — расширение с открытым исходным кодом, создающее среду без отвлечений и боковую панель структуры документа внутри Google Документов.',
+        s1Title: '1. Сбор данных и внешние серверы',
+        s1Body: 'GWriter НЕ собирает, НЕ передаёт, НЕ продаёт и НЕ передаёт третьим лицам персональные данные, данные аккаунта Google, тексты документов, нажатия клавиш, историю браузера или аналитику. Расширение не делает запросов ни на какие внешние серверы.',
+        s2Title: '2. Локальное хранилище браузера',
+        s2Body: 'GWriter использует встроенное хранилище браузера исключительно на вашем устройстве:',
+        s2Li1: 'chrome.storage.local: сохраняет пользовательские настройки интерфейса по ID документа (тема Focus-режима, режим пишущей машинки, звук клавиш, состояние свёрнутости панели и вкладок, режим статистики).',
+        s2Li2: 'chrome.storage.session: временно хранит прошлое состояние окна браузера (обычное/развёрнутое) на время полноэкранного Focus-режима, чтобы восстановить его при выходе.',
+        s3Title: '3. Область доступа к сайтам',
+        s3Body: 'Скрипт расширения запускается только на страницах открытых документов Google Docs (https://docs.google.com/document/d/* и https://docs.google.com/document/u/*/d/*) и не работает на списке документов или сторонних сайтах. Чтение структуры, подсчёт слов и экспорт выполняются локально во вкладке браузера средствами самого интерфейса Google Docs.',
+        s4Title: '4. Разрешения',
+        s4Li1: 'storage: используется исключительно для локального сохранения настроек интерфейса.',
+        s5Title: '5. Сторонние сервисы и трекинг',
+        s5Body: 'В расширении отсутствуют сторонние счётчики аналитики, рекламные SDK и удалённо загружаемый код.',
+        s6Title: '6. Контакты и исходный код',
+        s6Body: 'Исходный код открыт под лицензией MIT. По вопросам поддержки и баг-репортов обращайтесь через',
+        footerCopy: '© 2026 GWriter · Open Source (Лицензия MIT)'
+      }
+    });
+  </script>
+</body>
+</html>

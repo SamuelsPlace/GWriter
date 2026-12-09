@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>GWriter — Focus Mode for Google Docs</title>
+  <meta name="description" content="Turn your Google Docs into a clean writing tool: switch on Focus Mode and manage your manuscript structure on the fly.">
+  <link rel="icon" type="image/png" href="assets/icon-32.png">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a class="brand" href="index.html">
+        <img src="assets/icon-128.png" alt="GWriter">
+        <span>GWriter</span>
+      </a>
+      <div class="nav-right">
+        <nav class="nav-links">
+          <a href="#features" data-i18n="navFeatures">Features</a>
+          <a href="privacy.html" data-i18n="navPrivacy">Privacy Policy</a>
+          <a href="https://github.com/SamuelsPlace/gwriter" target="_blank" rel="noopener noreferrer">GitHub</a>
+        </nav>
+        <div class="lang-switch" aria-label="Language">
+          <button type="button" data-lang="en" class="active">EN</button>
+          <button type="button" data-lang="ru">RU</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <span class="badge" data-i18n="badge">Open Source Chrome Extension · MIT</span>
+      <h1 data-i18n="heroTitle">Focus Mode &amp; Manuscript Structure for Google Docs</h1>
+      <p data-i18n="heroSubtitle">
+        Turn your Google Docs into a clean writing tool: switch on Focus Mode, write with typewriter scrolling, and manage chapters and document tabs on the fly.
+      </p>
+      <div class="cta-row">
+        <a class="btn btn-primary" href="https://github.com/SamuelsPlace/gwriter" target="_blank" rel="noopener noreferrer" data-i18n="ctaGithub">View on GitHub</a>
+        <a class="btn" href="privacy.html" data-i18n="ctaPrivacy">Privacy Policy</a>
+        <a class="btn" href="https://github.com/SamuelsPlace/gwriter/issues" target="_blank" rel="noopener noreferrer" data-i18n="ctaSupport">Support</a>
+      </div>
+
+      <div class="preview-card" aria-hidden="true">
+        <div class="preview-editor">
+          <div>
+            <h3 data-i18n="previewHeading">Chapter 1. First Light</h3>
+            <p data-i18n="previewBody">
+              Distraction-free writing directly inside Google Docs. Toolbars, rulers, and side menus fade away while the active line stays centered like a mechanical typewriter.
+            </p>
+          </div>
+          <div class="preview-hud">
+            <span class="on" data-i18n="hudTheme">Theme</span>
+            <span class="on" data-i18n="hudTypewriter">Typewriter</span>
+            <span class="on" data-i18n="hudSound">Sound</span>
+            <span data-i18n="hudExit">Exit (Esc)</span>
+          </div>
+        </div>
+        <div class="preview-sidebar">
+          <div class="preview-sidebar-head">
+            <span>✒️ GWriter</span>
+            <span>Focus</span>
+          </div>
+          <div class="preview-tab-item" data-i18n="previewTab">Manuscript</div>
+          <div class="preview-h1" data-i18n="previewH1">Act I. Beginning</div>
+          <div class="preview-h2" data-i18n="previewH2a">Scene 1. Station</div>
+          <div class="preview-h2" data-i18n="previewH2b">Scene 2. Departure</div>
+        </div>
+      </div>
+    </section>
+
+    <section id="features" class="section">
+      <h2 data-i18n="featuresTitle">Key Capabilities</h2>
+      <div class="grid">
+        <article class="card">
+          <h3 data-i18n="f1Title">Distraction-Free Focus Mode</h3>
+          <p data-i18n="f1Body">
+            Hide Google Docs toolbars, rulers, and sidebars in one click or with Alt+Shift+F. Switch effortlessly between Light and Dark themes.
+          </p>
+        </article>
+        <article class="card">
+          <h3 data-i18n="f2Title">Typewriter Scroll &amp; Sound</h3>
+          <p data-i18n="f2Body">
+            Keep the active cursor line centered vertically on screen and optionally turn on synthesized mechanical typewriter keystroke and carriage-bell audio.
+          </p>
+        </article>
+        <article class="card">
+          <h3 data-i18n="f3Title">Native Tabs &amp; H1–H3 Outline</h3>
+          <p data-i18n="f3Body">
+            Mirror Google Docs tabs and H1/H2/H3 headings in a collapsible writer sidebar. Add tabs or insert H1–H3 headings directly from the editor or Focus Mode.
+          </p>
+        </article>
+        <article class="card">
+          <h3 data-i18n="f4Title">Live Focus Statistics</h3>
+          <p data-i18n="f4Body">
+            Monitor word or character count for the active tab — or only the selected passage — with click-to-toggle visibility in Focus Mode.
+          </p>
+        </article>
+        <article class="card">
+          <h3 data-i18n="f5Title">Clean Manuscript Export</h3>
+          <p data-i18n="f5Body">
+            Download your Manuscript tab in .docx, .rtf, or .txt through Google Docs' native export without leaving your draft workspace.
+          </p>
+        </article>
+        <article class="card">
+          <h3 data-i18n="f6Title">Private by Design</h3>
+          <p data-i18n="f6Body">
+            No external servers, no telemetry, and no account required. All UI preferences stay locally inside your browser.
+          </p>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer class="container footer">
+    <span data-i18n="footerCopy">© 2026 GWriter · Open Source (MIT License)</span>
+    <div class="footer-links">
+      <a href="privacy.html" data-i18n="navPrivacy">Privacy Policy</a>
+      <a href="https://github.com/SamuelsPlace/gwriter" target="_blank" rel="noopener noreferrer">GitHub</a>
+      <a href="https://github.com/SamuelsPlace/gwriter/issues" target="_blank" rel="noopener noreferrer" data-i18n="ctaSupport">Support</a>
+    </div>
+  </footer>
+
+  <script src="i18n.js"></script>
+  <script>
+    initI18n({
+      en: {
+        navFeatures: 'Features',
+        navPrivacy: 'Privacy Policy',
+        badge: 'Open Source Chrome Extension · MIT',
+        heroTitle: 'Focus Mode & Manuscript Structure for Google Docs',
+        heroSubtitle: 'Turn your Google Docs into a clean writing tool: switch on Focus Mode, write with typewriter scrolling, and manage chapters and document tabs on the fly.',
+        ctaGithub: 'View on GitHub',
+        ctaPrivacy: 'Privacy Policy',
+        ctaSupport: 'Support',
+        previewHeading: 'Chapter 1. First Light',
+        previewBody: 'Distraction-free writing directly inside Google Docs. Toolbars, rulers, and side menus fade away while the active line stays centered like a mechanical typewriter.',
+        hudTheme: 'Theme',
+        hudTypewriter: 'Typewriter',
+        hudSound: 'Sound',
+        hudExit: 'Exit (Esc)',
+        previewTab: 'Manuscript',
+        previewH1: 'Act I. Beginning',
+        previewH2a: 'Scene 1. Station',
+        previewH2b: 'Scene 2. Departure',
+        featuresTitle: 'Key Capabilities',
+        f1Title: 'Distraction-Free Focus Mode',
+        f1Body: 'Hide Google Docs toolbars, rulers, and sidebars in one click or with Alt+Shift+F. Switch effortlessly between Light and Dark themes.',
+        f2Title: 'Typewriter Scroll & Sound',
+        f2Body: 'Keep the active cursor line centered vertically on screen and optionally turn on synthesized mechanical typewriter keystroke and carriage-bell audio.',
+        f3Title: 'Native Tabs & H1–H3 Outline',
+        f3Body: 'Mirror Google Docs tabs and H1/H2/H3 headings in a collapsible writer sidebar. Add tabs or insert H1–H3 headings directly from the editor or Focus Mode.',
+        f4Title: 'Live Focus Statistics',
+        f4Body: 'Monitor word or character count for the active tab — or only the selected passage — with click-to-toggle visibility in Focus Mode.',
+        f5Title: 'Clean Manuscript Export',
+        f5Body: "Download your Manuscript tab in .docx, .rtf, or .txt through Google Docs' native export without leaving your draft workspace.",
+        f6Title: 'Private by Design',
+        f6Body: 'No external servers, no telemetry, and no account required. All UI preferences stay locally inside your browser.',
+        footerCopy: '© 2026 GWriter · Open Source (MIT License)'
+      },
+      ru: {
+        navFeatures: 'Возможности',
+        navPrivacy: 'Политика конфиденциальности',
+        badge: 'Расширение Chrome с открытым кодом · MIT',
+        heroTitle: 'Фокус-режим и структура рукописи для Google Docs',
+        heroSubtitle: 'Превратите ваши Google Документы в удобный писательский инструмент: включите режим фокуса, пишите в режиме пишущей машинки и управляйте структурой рукописи на лету.',
+        ctaGithub: 'Открыть на GitHub',
+        ctaPrivacy: 'Конфиденциальность',
+        ctaSupport: 'Поддержка',
+        previewHeading: 'Глава 1. Рассвет',
+        previewBody: 'Пишите без отвлечений прямо внутри Google Документов. Панели инструментов и линейки скрываются, а текущая строка остаётся в центре экрана.',
+        hudTheme: 'Тема',
+        hudTypewriter: 'Машинка',
+        hudSound: 'Звук',
+        hudExit: 'Выход (Esc)',
+        previewTab: 'Рукопись',
+        previewH1: 'Акт I. Начало',
+        previewH2a: 'Сцена 1. Вокзал',
+        previewH2b: 'Сцена 2. Отправление',
+        featuresTitle: 'Ключевые возможности',
+        f1Title: 'Focus-режим без отвлечений',
+        f1Body: 'Скрывайте панели Google Docs одним кликом или клавишами Alt+Shift+F. Поддержка светлой и тёмной темы.',
+        f2Title: 'Пишущая машинка и звук клавиш',
+        f2Body: 'Автоматическое центрирование строки курсора и синтезированные звуки механической пишущей машинки через Web Audio API.',
+        f3Title: 'Нативные вкладки и структура H1–H3',
+        f3Body: 'Зеркалирование вкладок документа и заголовков H1/H2/H3 в боковой панели с быстрым добавлением глав прямо в редакторе и Focus-режиме.',
+        f4Title: 'Статистика в Focus-режиме',
+        f4Body: 'Подсчёт слов или символов для активной вкладки либо выделенного фрагмента с переключением режима по клику.',
+        f5Title: 'Чистый экспорт чистовика',
+        f5Body: 'Скачивание вкладки «Рукопись» в .docx, .rtf или .txt через встроенный экспорт Google Docs.',
+        f6Title: 'Приватность без серверов',
+        f6Body: 'Никакой телеметрии и передачи текстов на внешние серверы. Все настройки хранятся только локально в вашем браузере.',
+        footerCopy: '© 2026 GWriter · Open Source (Лицензия MIT)'
+      }
+    });
+  </script>
+</body>
+</html>
