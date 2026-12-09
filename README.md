@@ -4,7 +4,7 @@
 
 A lightweight browser extension that turns standard Google Docs into a calm, distraction-free writing tool. No servers, no subscriptions, no analytics, and no visual clutter—just you, your text, and your manuscript structure.
 
-> 🌐 **[Project Website](https://SamuelsPlacegithub.io/gwriter/)** · 🔒 **[Privacy Policy](https://SamuelsPlace.github.io/gwriter/privacy.html)**
+> 🌐 **[Project Website](https://SamuelsPlace.github.io/gwriter/)** · 🔒 **[Privacy Policy](https://SamuelsPlace.github.io/gwriter/privacy.html)**
 
 ---
 
