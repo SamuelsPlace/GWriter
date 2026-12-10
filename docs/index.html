@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>GWriter — Focus Mode for Google Docs</title>
-  <meta name="description" content="Turn your Google Docs into a clean writing tool: switch on Focus Mode and manage your manuscript structure on the fly.">
+  <title>GWriter &amp; GWriterDeep — Writing Suite for Google Docs</title>
+  <meta name="description" content="GWriter Chrome extension &amp; GWriterDeep Google Docs Add-on: Focus Mode, outline navigation, drag-and-drop chapters, formatting presets, Document Doctor, and Markdown/Obsidian export.">
   <link rel="icon" type="image/png" href="assets/icon-32.png">
   <link rel="stylesheet" href="styles.css">
 </head>
@@ -12,13 +12,15 @@
   <header class="topbar">
     <div class="container topbar-inner">
       <a class="brand" href="index.html">
-        <img src="assets/icon-128.png" alt="GWriter">
-        <span>GWriter</span>
+        <img src="assets/icon-128.png" alt="GWriter &amp; GWriterDeep">
+        <span>GWriter &amp; GWriterDeep</span>
       </a>
       <div class="nav-right">
         <nav class="nav-links">
-          <a href="#features" data-i18n="navFeatures">Features</a>
+          <a href="#features" data-i18n="navFeatures">GWriter</a>
+          <a href="#gwriterdeep" data-i18n="navDeep">GWriterDeep</a>
           <a href="privacy.html" data-i18n="navPrivacy">Privacy Policy</a>
+          <a href="terms.html" data-i18n="navTerms">Terms of Service</a>
           <a href="https://github.com/SamuelsPlace/gwriter" target="_blank" rel="noopener noreferrer">GitHub</a>
         </nav>
         <div class="lang-switch" aria-label="Language">
@@ -31,14 +33,15 @@
 
   <main class="container">
     <section class="hero">
-      <span class="badge" data-i18n="badge">Open Source Chrome Extension · MIT</span>
-      <h1 data-i18n="heroTitle">Focus Mode &amp; Manuscript Structure for Google Docs</h1>
+      <span class="badge" data-i18n="badge">Open Source Writing Suite · Chrome Extension &amp; Google Docs Add-on · MIT</span>
+      <h1 data-i18n="heroTitle">GWriter &amp; GWriterDeep — Writing Tools for Google Docs</h1>
       <p data-i18n="heroSubtitle">
-        Turn your Google Docs into a clean writing tool: switch on Focus Mode, write with typewriter scrolling, and manage chapters and document tabs on the fly.
+        Turn Google Docs into a calm, writer-focused studio: combine the lightweight GWriter browser extension (Focus Mode &amp; fast tab/heading outline) with the GWriterDeep Google Docs Add-on (Document Doctor, chapter drag-and-drop, typography presets, and Obsidian Markdown export).
       </p>
       <div class="cta-row">
         <a class="btn btn-primary" href="https://github.com/SamuelsPlace/gwriter" target="_blank" rel="noopener noreferrer" data-i18n="ctaGithub">View on GitHub</a>
         <a class="btn" href="privacy.html" data-i18n="ctaPrivacy">Privacy Policy</a>
+        <a class="btn" href="terms.html" data-i18n="ctaTerms">Terms of Service</a>
         <a class="btn" href="https://github.com/SamuelsPlace/gwriter/issues" target="_blank" rel="noopener noreferrer" data-i18n="ctaSupport">Support</a>
       </div>
 
@@ -71,7 +74,11 @@
     </section>
 
     <section id="features" class="section">
-      <h2 data-i18n="featuresTitle">Key Capabilities</h2>
+      <span class="scope-pill" data-i18n="extPill">Chrome Extension</span>
+      <h2 data-i18n="featuresTitle">GWriter — Focus Mode &amp; Outline Extension</h2>
+      <p class="section-lead" data-i18n="featuresLead">
+        Runs locally inside your browser tab on opened Google Docs pages with zero external servers or permissions to your Google account.
+      </p>
       <div class="grid">
         <article class="card">
           <h3 data-i18n="f1Title">Distraction-Free Focus Mode</h3>
@@ -100,7 +107,7 @@
         <article class="card">
           <h3 data-i18n="f5Title">Clean Manuscript Export</h3>
           <p data-i18n="f5Body">
-            Download your Manuscript tab in .docx, .rtf, or .txt through Google Docs' native export without leaving your draft workspace.
+            Download your Manuscript tab in .docx, .rtf, .txt, or .md through Google Docs' native export without leaving your draft workspace.
           </p>
         </article>
         <article class="card">
@@ -111,12 +118,53 @@
         </article>
       </div>
     </section>
+
+    <section id="gwriterdeep" class="section">
+      <span class="scope-pill" data-i18n="deepPill">Google Docs Add-on (Google Apps Script)</span>
+      <h2 data-i18n="deepTitle">GWriterDeep — Google Docs Editor Add-on</h2>
+      <p class="section-lead" data-i18n="deepLead">
+        A floating 3-tab companion inside Google Docs (Navigation · Doctor · Settings) built with official DocumentApp APIs using the minimal documents.currentonly scope.
+      </p>
+      <div class="grid">
+        <article class="card">
+          <h3 data-i18n="d1Title">Chapter Drag &amp; Drop Navigation</h3>
+          <p data-i18n="d1Body">
+            Jump across tabs and H1–H3 sections, promote or demote heading levels cleanly, and reorganize entire chapters within or between document tabs by dragging.
+          </p>
+        </article>
+        <article class="card">
+          <h3 data-i18n="d2Title">Document Doctor &amp; Quick Clean</h3>
+          <p data-i18n="d2Body">
+            Clean pasted drafts safely: collapse empty lines, turn Shift+Enter soft breaks into real paragraphs, fix spaces and typographic quotes/em-dashes, strip AI Markdown, and clear web highlights while preserving bold, italics, links, and headings.
+          </p>
+        </article>
+        <article class="card">
+          <h3 data-i18n="d3Title">Industry Formatting Presets &amp; Dialogues</h3>
+          <p data-i18n="d3Body">
+            Apply Manuscript, Book, Web/Light Novel, Academic (APA/GOST), or Screenplay standards (margins, fonts, line spacing, and headings), plus RU/EN dialogue formatting.
+          </p>
+        </article>
+        <article class="card">
+          <h3 data-i18n="d4Title">Bibliography &amp; Obsidian Markdown Export</h3>
+          <p data-i18n="d4Body">
+            Collect links, citations, and footnotes into GOST, APA 7th, or Chicago lists, and export tabs or single chapters to .md or numbered Obsidian .zip vaults with 00 - Index.md and optional YAML frontmatter.
+          </p>
+        </article>
+        <article class="card">
+          <h3 data-i18n="d5Title">Minimal Single-Document Scope</h3>
+          <p data-i18n="d5Body">
+            GWriterDeep only accesses the single document you currently have open (documents.currentonly). Document text is processed in-session inside Google Docs and never sent to third-party servers.
+          </p>
+        </article>
+      </div>
+    </section>
   </main>
 
   <footer class="container footer">
-    <span data-i18n="footerCopy">© 2026 GWriter · Open Source (MIT License)</span>
+    <span data-i18n="footerCopy">© 2026 GWriter &amp; GWriterDeep · Open Source (MIT License)</span>
     <div class="footer-links">
       <a href="privacy.html" data-i18n="navPrivacy">Privacy Policy</a>
+      <a href="terms.html" data-i18n="navTerms">Terms of Service</a>
       <a href="https://github.com/SamuelsPlace/gwriter" target="_blank" rel="noopener noreferrer">GitHub</a>
       <a href="https://github.com/SamuelsPlace/gwriter/issues" target="_blank" rel="noopener noreferrer" data-i18n="ctaSupport">Support</a>
     </div>
@@ -126,13 +174,16 @@
   <script>
     initI18n({
       en: {
-        navFeatures: 'Features',
+        navFeatures: 'GWriter',
+        navDeep: 'GWriterDeep',
         navPrivacy: 'Privacy Policy',
-        badge: 'Open Source Chrome Extension · MIT',
-        heroTitle: 'Focus Mode & Manuscript Structure for Google Docs',
-        heroSubtitle: 'Turn your Google Docs into a clean writing tool: switch on Focus Mode, write with typewriter scrolling, and manage chapters and document tabs on the fly.',
+        navTerms: 'Terms of Service',
+        badge: 'Open Source Writing Suite · Chrome Extension & Google Docs Add-on · MIT',
+        heroTitle: 'GWriter & GWriterDeep — Writing Tools for Google Docs',
+        heroSubtitle: 'Turn Google Docs into a calm, writer-focused studio: combine the lightweight GWriter browser extension (Focus Mode & fast tab/heading outline) with the GWriterDeep Google Docs Add-on (Document Doctor, chapter drag-and-drop, typography presets, and Obsidian Markdown export).',
         ctaGithub: 'View on GitHub',
         ctaPrivacy: 'Privacy Policy',
+        ctaTerms: 'Terms of Service',
         ctaSupport: 'Support',
         previewHeading: 'Chapter 1. First Light',
         previewBody: 'Distraction-free writing directly inside Google Docs. Toolbars, rulers, and side menus fade away while the active line stays centered like a mechanical typewriter.',
@@ -144,7 +195,9 @@
         previewH1: 'Act I. Beginning',
         previewH2a: 'Scene 1. Station',
         previewH2b: 'Scene 2. Departure',
-        featuresTitle: 'Key Capabilities',
+        extPill: 'Chrome Extension',
+        featuresTitle: 'GWriter — Focus Mode & Outline Extension',
+        featuresLead: 'Runs locally inside your browser tab on opened Google Docs pages with zero external servers or permissions to your Google account.',
         f1Title: 'Distraction-Free Focus Mode',
         f1Body: 'Hide Google Docs toolbars, rulers, and sidebars in one click or with Alt+Shift+F. Switch effortlessly between Light and Dark themes.',
         f2Title: 'Typewriter Scroll & Sound',
@@ -154,19 +207,35 @@
         f4Title: 'Live Focus Statistics',
         f4Body: 'Monitor word or character count for the active tab — or only the selected passage — with click-to-toggle visibility in Focus Mode.',
         f5Title: 'Clean Manuscript Export',
-        f5Body: "Download your Manuscript tab in .docx, .rtf, or .txt through Google Docs' native export without leaving your draft workspace.",
+        f5Body: "Download your Manuscript tab in .docx, .rtf, .txt, or .md through Google Docs' native export without leaving your draft workspace.",
         f6Title: 'Private by Design',
         f6Body: 'No external servers, no telemetry, and no account required. All UI preferences stay locally inside your browser.',
-        footerCopy: '© 2026 GWriter · Open Source (MIT License)'
+        deepPill: 'Google Docs Add-on (Google Apps Script)',
+        deepTitle: 'GWriterDeep — Google Docs Editor Add-on',
+        deepLead: 'A floating 3-tab companion inside Google Docs (Navigation · Doctor · Settings) built with official DocumentApp APIs using the minimal documents.currentonly scope.',
+        d1Title: 'Chapter Drag & Drop Navigation',
+        d1Body: 'Jump across tabs and H1–H3 sections, promote or demote heading levels cleanly, and reorganize entire chapters within or between document tabs by dragging.',
+        d2Title: 'Document Doctor & Quick Clean',
+        d2Body: 'Clean pasted drafts safely: collapse empty lines, turn Shift+Enter soft breaks into real paragraphs, fix spaces and typographic quotes/em-dashes, strip AI Markdown, and clear web highlights while preserving bold, italics, links, and headings.',
+        d3Title: 'Industry Formatting Presets & Dialogues',
+        d3Body: 'Apply Manuscript, Book, Web/Light Novel, Academic (APA/GOST), or Screenplay standards (margins, fonts, line spacing, and headings), plus RU/EN dialogue formatting.',
+        d4Title: 'Bibliography & Obsidian Markdown Export',
+        d4Body: 'Collect links, citations, and footnotes into GOST, APA 7th, or Chicago lists, and export tabs or single chapters to .md or numbered Obsidian .zip vaults with 00 - Index.md and optional YAML frontmatter.',
+        d5Title: 'Minimal Single-Document Scope',
+        d5Body: 'GWriterDeep only accesses the single document you currently have open (documents.currentonly). Document text is processed in-session inside Google Docs and never sent to third-party servers.',
+        footerCopy: '© 2026 GWriter & GWriterDeep · Open Source (MIT License)'
       },
       ru: {
-        navFeatures: 'Возможности',
-        navPrivacy: 'Политика конфиденциальности',
-        badge: 'Расширение Chrome с открытым кодом · MIT',
-        heroTitle: 'Фокус-режим и структура рукописи для Google Docs',
-        heroSubtitle: 'Превратите ваши Google Документы в удобный писательский инструмент: включите режим фокуса, пишите в режиме пишущей машинки и управляйте структурой рукописи на лету.',
+        navFeatures: 'GWriter',
+        navDeep: 'GWriterDeep',
+        navPrivacy: 'Конфиденциальность',
+        navTerms: 'Условия использования',
+        badge: 'Инструменты для писателей с открытым кодом · Chrome & Google Docs · MIT',
+        heroTitle: 'GWriter & GWriterDeep — среда для авторов в Google Docs',
+        heroSubtitle: 'Превратите Google Документы в удобный писательский редактор: лёгкое расширение браузера GWriter (Focus-режим и структура вкладок) дополняется Google Docs аддоном GWriterDeep (доктор текста, перенос глав Drag & Drop, пресеты вёрстки и экспорт в Markdown / Obsidian).',
         ctaGithub: 'Открыть на GitHub',
         ctaPrivacy: 'Конфиденциальность',
+        ctaTerms: 'Условия использования',
         ctaSupport: 'Поддержка',
         previewHeading: 'Глава 1. Рассвет',
         previewBody: 'Пишите без отвлечений прямо внутри Google Документов. Панели инструментов и линейки скрываются, а текущая строка остаётся в центре экрана.',
@@ -178,7 +247,9 @@
         previewH1: 'Акт I. Начало',
         previewH2a: 'Сцена 1. Вокзал',
         previewH2b: 'Сцена 2. Отправление',
-        featuresTitle: 'Ключевые возможности',
+        extPill: 'Расширение для Chrome',
+        featuresTitle: 'GWriter — Focus-режим и навигация в браузере',
+        featuresLead: 'Работает локально на открытых страницах Google Документов без внешних серверов и без запроса доступа к вашему Google-аккаунту.',
         f1Title: 'Focus-режим без отвлечений',
         f1Body: 'Скрывайте панели Google Docs одним кликом или клавишами Alt+Shift+F. Поддержка светлой и тёмной темы.',
         f2Title: 'Пишущая машинка и звук клавиш',
@@ -188,10 +259,23 @@
         f4Title: 'Статистика в Focus-режиме',
         f4Body: 'Подсчёт слов или символов для активной вкладки либо выделенного фрагмента с переключением режима по клику.',
         f5Title: 'Чистый экспорт чистовика',
-        f5Body: 'Скачивание вкладки «Рукопись» в .docx, .rtf или .txt через встроенный экспорт Google Docs.',
+        f5Body: 'Скачивание вкладки «Рукопись» в .docx, .rtf, .txt или .md через встроенный экспорт Google Docs.',
         f6Title: 'Приватность без серверов',
         f6Body: 'Никакой телеметрии и передачи текстов на внешние серверы. Все настройки хранятся только локально в вашем браузере.',
-        footerCopy: '© 2026 GWriter · Open Source (Лицензия MIT)'
+        deepPill: 'Дополнение для Google Docs (Google Apps Script)',
+        deepTitle: 'GWriterDeep — Google Docs Editor Add-on',
+        deepLead: 'Плавающее окно с 3 вкладками внутри Google Документов (Навигация · Доктор · Настройки) на официальном API DocumentApp с минимальным скоупом documents.currentonly.',
+        d1Title: 'Drag & Drop перенос глав и уровни',
+        d1Body: 'Быстрый переход по вкладкам и заголовкам H1–H3, управление уровнем заголовков и перетаскивание целых глав внутри вкладки и между вкладками.',
+        d2Title: 'Доктор текста и быстрая уборка',
+        d2Body: 'Безопасная чистка черновика: сжатие пустых строк, перевод Shift+Enter в абзацы, очистка пробелов, типографика «» и —, снятие ИИ-разметки Markdown и сброс фона/шрифтов после копипаста без потери жирного, курсива, ссылок и заголовков.',
+        d3Title: 'Отраслевые пресеты и диалоги',
+        d3Body: 'Оформление под Издательство, Книгу, Веб/новеллу, Научную работу (ГОСТ/APA) или Киносценарий (шрифты, отступы, поля и заголовки), а также конвертация диалогов RU/EN.',
+        d4Title: 'Библиография и экспорт в Obsidian',
+        d4Body: 'Сбор ссылок, цитат и сносок по ГОСТ, APA 7th или Chicago и выгрузка в .md (вся вкладка или текущая глава) либо .zip-архив для Obsidian с оглавлением 00 - Index.md и YAML Frontmatter.',
+        d5Title: 'Минимальный доступ только к текущему документу',
+        d5Body: 'GWriterDeep работает строго с тем документом, который открыт у вас прямо сейчас (documents.currentonly). Текст обрабатывается внутри сессии Google без передачи на сторонние серверы.',
+        footerCopy: '© 2026 GWriter & GWriterDeep · Open Source (Лицензия MIT)'
       }
     });
   </script>

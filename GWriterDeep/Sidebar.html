@@ -3,164 +3,1450 @@
 <head>
   <base target="_top">
   <style>
-    body {
+    :root {
+      --bg-app: #f8f9fa;
+      --bg-card: #ffffff;
+      --bg-subtle: #f1f3f4;
+      --border: #dadce0;
+      --border-card: #e0e0e0;
+      --text: #202124;
+      --text-secondary: #3c4043;
+      --text-muted: #5f6368;
+      --accent: #1a73e8;
+      --accent-hover: #1765cc;
+      --accent-soft: #e8f0fe;
+      --accent-text: #1967d2;
+      --accent-solid: #1a73e8;
+      --accent-solid-hover: #1558b0;
+      --accent-solid-text: #ffffff;
+      --toast-bg: rgba(32, 33, 36, 0.92);
+      --toast-text: #ffffff;
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.05);
+      --shadow-toast: 0 4px 12px rgba(0, 0, 0, 0.18);
+    }
+
+    html[data-theme="dark"] {
+      --bg-app: #18191c;
+      --bg-card: #222428;
+      --bg-subtle: #2c2f36;
+      --border: #3c4043;
+      --border-card: #32353b;
+      --text: #e8eaed;
+      --text-secondary: #bdc1c6;
+      --text-muted: #9aa0a6;
+      --accent: #8ab4f8;
+      --accent-hover: #aecbfa;
+      --accent-soft: rgba(138, 180, 248, 0.16);
+      --accent-text: #8ab4f8;
+      --accent-solid: #1a73e8;
+      --accent-solid-hover: #2b7de9;
+      --accent-solid-text: #ffffff;
+      --toast-bg: rgba(232, 234, 237, 0.95);
+      --toast-text: #202124;
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.25);
+      --shadow-toast: 0 4px 14px rgba(0, 0, 0, 0.45);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      html[data-theme="auto"] {
+        --bg-app: #18191c;
+        --bg-card: #222428;
+        --bg-subtle: #2c2f36;
+        --border: #3c4043;
+        --border-card: #32353b;
+        --text: #e8eaed;
+        --text-secondary: #bdc1c6;
+        --text-muted: #9aa0a6;
+        --accent: #8ab4f8;
+        --accent-hover: #aecbfa;
+        --accent-soft: rgba(138, 180, 248, 0.16);
+        --accent-text: #8ab4f8;
+        --accent-solid: #1a73e8;
+        --accent-solid-hover: #2b7de9;
+        --accent-solid-text: #ffffff;
+        --toast-bg: rgba(232, 234, 237, 0.95);
+        --toast-text: #202124;
+        --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.25);
+        --shadow-toast: 0 4px 14px rgba(0, 0, 0, 0.45);
+      }
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    button:focus, select:focus {
+      outline: none;
+    }
+
+    button:focus-visible, select:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 1px;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      background: var(--bg-card);
       font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       font-size: 13px;
-      color: #202124;
-      margin: 0;
-      padding: 12px;
-      background: #f8f9fa;
+      color: var(--text);
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      overflow: hidden;
+      position: relative;
     }
-    .card {
-      background: #fff;
-      border: 1px solid #e0e0e0;
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .header-pill {
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--text-muted);
+      background: var(--bg-subtle);
+      border: 1px solid transparent;
+      padding: 3px 6px;
+      border-radius: 999px;
+      cursor: pointer;
+      line-height: 1.25;
+      transition: background 0.15s, color 0.15s, border-color 0.15s;
+    }
+
+    .header-pill:hover {
+      background: var(--accent-soft);
+      color: var(--accent-text);
+      border-color: var(--accent);
+    }
+
+    .header-pill:disabled {
+      opacity: 0.55;
+      cursor: wait;
+    }
+
+    /* Compact Top Bar with 3 Segmented Tabs + Theme/Lang Pills */
+    .rk-tabs-bar {
+      padding: 6px 8px;
+      background: var(--bg-card);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .rk-segmented {
+      flex: 1;
+      min-width: 0;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 2px;
+      padding: 2px;
+      background: var(--bg-subtle);
       border-radius: 8px;
-      padding: 10px;
+      border: 1px solid var(--border-card);
+    }
+
+    .rk-tab-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 500;
+      padding: 5px 4px;
+      border-radius: 6px;
+      cursor: pointer;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      transition: background 0.15s, color 0.15s, box-shadow 0.15s;
+    }
+
+    .rk-tab-btn:hover:not(.active) {
+      color: var(--text);
+    }
+
+    .rk-tab-btn.active {
+      background: var(--bg-card);
+      color: var(--accent-text);
+      font-weight: 600;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .rk-tab-btn:disabled {
+      opacity: 0.6;
+      cursor: wait;
+    }
+
+    /* Panels */
+    .rk-panel {
+      display: none;
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      padding: 0;
+      flex-direction: column;
+      gap: 0;
+    }
+
+    .rk-panel.active {
+      display: flex;
+    }
+
+    #tab-nav.active {
+      overflow: hidden;
+    }
+
+    .rk-nav-toolbar {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      padding: 6px 8px;
+      border-bottom: 1px solid var(--border-card);
+      background: var(--bg-card);
+      flex-shrink: 0;
+    }
+
+    .rk-nav-toolbar .rk-level-row {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .rk-help-btn {
+      color: var(--text-muted);
+      font-weight: 700;
+      min-width: 24px;
+    }
+
+    .rk-tree-scroll {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      padding: 4px 8px 12px;
+    }
+
+    .rk-flat-section {
+      padding: 9px 10px;
+      border-bottom: 1px solid var(--border-card);
       display: flex;
       flex-direction: column;
       gap: 6px;
     }
-    .title {
+
+    .rk-flat-section:last-child {
+      border-bottom: none;
+      padding-bottom: 24px;
+    }
+
+    .rk-export-drawer {
+      flex-shrink: 0;
+      border-top: 1px solid var(--border-card);
+      background: var(--bg-card);
+    }
+
+    .rk-drawer-toggle {
+      width: 100%;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: inherit;
       font-size: 11px;
       font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.03em;
-      color: #5f6368;
-      margin: 0 0 2px;
-    }
-    .hint {
-      font-size: 11px;
-      color: #5f6368;
-      margin: 0;
-      line-height: 1.35;
-    }
-    button {
-      width: 100%;
-      text-align: left;
       padding: 7px 10px;
-      border: 1px solid #dadce0;
-      border-radius: 6px;
-      background: #fff;
-      color: #202124;
-      font-size: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
       cursor: pointer;
+      transition: background 0.15s, color 0.15s;
     }
-    button:hover {
-      background: #e8f0fe;
-      border-color: #1a73e8;
+
+    .rk-drawer-toggle:hover:not(:disabled) {
+      background: var(--bg-subtle);
+      color: var(--text);
     }
-    button:disabled {
+
+    .rk-export-body {
+      display: none;
+      flex-direction: column;
+      gap: 6px;
+      padding: 2px 10px 8px;
+    }
+
+    .rk-export-drawer.open .rk-export-body {
+      display: flex;
+    }
+
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .rk-section-title {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: var(--text-muted);
+      margin: 0;
+    }
+
+    .rk-hint {
+      font-size: 11px;
+      color: var(--text-muted);
+      line-height: 1.35;
+      margin: 0;
+    }
+
+    .rk-info-banner {
+      background: var(--accent-soft);
+      border-bottom: 1px solid var(--border-card);
+      padding: 7px 10px;
+      font-size: 11px;
+      line-height: 1.35;
+      color: var(--text-secondary);
+      flex-shrink: 0;
+    }
+
+    /* Buttons & Spinner */
+    .rukopis-btn {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      flex: 1;
+      padding: 5px 7px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: var(--bg-card);
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 11px;
+      color: var(--text);
+      white-space: nowrap;
+      transition: background 0.15s, border-color 0.15s, color 0.15s, opacity 0.15s;
+    }
+
+    .rukopis-btn:hover:not(:disabled) {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+    }
+
+    .rukopis-btn:disabled {
       opacity: 0.55;
       cursor: wait;
     }
-    select {
-      width: 100%;
-      padding: 6px 8px;
-      border: 1px solid #dadce0;
-      border-radius: 6px;
-      font-size: 12px;
-      background: #fff;
+
+    .rukopis-btn.is-loading {
+      opacity: 0.92;
+      border-color: var(--accent);
     }
-    #bib-list {
-      max-height: 180px;
+
+    .rukopis-btn.is-loading::after {
+      content: "";
+      width: 11px;
+      height: 11px;
+      border: 2px solid currentColor;
+      border-right-color: transparent;
+      border-radius: 50%;
+      flex-shrink: 0;
+      margin-left: auto;
+      animation: rk-spin 0.65s linear infinite;
+    }
+
+    .icon-btn.is-loading::after,
+    .rk-export-row .rukopis-btn.is-loading::after,
+    .rk-level-row .rukopis-btn.is-loading::after {
+      margin-left: 3px;
+    }
+
+    @keyframes rk-spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .rukopis-btn-full {
+      width: 100%;
+      flex: none;
+      justify-content: flex-start;
+      text-align: left;
+      padding: 7px 9px;
+      white-space: normal;
+      line-height: 1.25;
+    }
+
+    .rk-btn-primary {
+      width: 100%;
+      flex: none;
+      justify-content: center;
+      padding: 9px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      background: var(--accent-solid);
+      border-color: var(--accent-solid);
+      color: var(--accent-solid-text);
+    }
+
+    .rk-btn-primary:hover:not(:disabled) {
+      background: var(--accent-solid-hover);
+      border-color: var(--accent-solid-hover);
+      color: var(--accent-solid-text);
+    }
+
+    .rk-doctor-btn {
+      width: 100%;
+      flex: none;
+      justify-content: flex-start;
+      text-align: left;
+      padding: 6px 8px;
+      gap: 7px;
+      white-space: normal;
+    }
+
+    .rk-doc-btn-body {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      min-width: 0;
+      gap: 1px;
+    }
+
+    .rk-doc-btn-title {
+      font-size: 11.5px;
+      font-weight: 500;
+      color: var(--text);
+      line-height: 1.2;
+    }
+
+    .rk-doc-btn-sub {
+      font-size: 10px;
+      color: var(--text-muted);
+      line-height: 1.2;
+    }
+
+    .rk-doc-icon {
+      font-size: 12px;
+      flex-shrink: 0;
+      opacity: 0.85;
+    }
+
+    .icon-btn {
+      flex: none;
+      width: auto;
+      padding: 2px 7px;
+      font-size: 11px;
+    }
+
+    .rk-level-row {
+      display: flex;
+      gap: 4px;
+    }
+
+    .rk-level-row .rukopis-btn {
+      padding: 4px 4px;
+      font-weight: 600;
+      font-size: 11px;
+    }
+
+    .rk-select {
+      width: 100%;
+      padding: 5px 8px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: var(--bg-card);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 11.5px;
+      outline: none;
+      cursor: pointer;
+    }
+
+    .rk-select:focus {
+      border-color: var(--accent);
+    }
+
+    /* Structure Tree (Flat borderless list) */
+    .rukopis-tree {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .tab-block {
+      padding: 4px 0 6px;
+      border-bottom: 1px solid var(--border-card);
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .tab-block:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .rk-doc-tab {
+      padding: 4px 4px;
+      font-weight: 700;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: var(--text-muted);
+      margin-bottom: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      transition: background 0.12s, color 0.12s;
+    }
+
+    .rk-doc-tab.active {
+      color: var(--accent-text);
+    }
+
+    .rk-doc-tab.drop-into {
+      background: var(--accent-soft);
+      outline: 1.5px dashed var(--accent);
+      border-radius: 4px;
+    }
+
+    .rk-heading-item {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 4px 4px 7px;
+      border-radius: 0 4px 4px 0;
+      border-left: 2px solid transparent;
+      cursor: grab;
+      font-size: 12px;
+      color: var(--text);
+      user-select: none;
+      border-top: 2px solid transparent;
+      transition: background 0.12s;
+      min-width: 0;
+    }
+
+    .rk-heading-item:hover {
+      background: var(--accent-soft);
+    }
+
+    .rk-heading-item.dragging {
+      opacity: 0.45;
+    }
+
+    .rk-heading-item.drop-before {
+      border-top-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .rk-heading-h1 {
+      font-weight: 600;
+      font-size: 12.5px;
+      border-left: 2.5px solid var(--accent);
+    }
+
+    .rk-heading-h2 {
+      margin-left: 8px;
+      font-weight: 500;
+      font-size: 12px;
+      color: var(--text-secondary);
+      border-left: 2px solid var(--border);
+    }
+
+    .rk-heading-h3 {
+      margin-left: 16px;
+      font-size: 11.5px;
+      color: var(--text-muted);
+      border-left: 1.5px solid var(--border-card);
+    }
+
+    .rk-h-title {
+      flex: 1;
+      min-width: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .rk-lvl-actions {
+      display: none;
+      align-items: center;
+      gap: 2px;
+      flex-shrink: 0;
+    }
+
+    .rk-heading-item:hover .rk-lvl-actions {
+      display: inline-flex;
+    }
+
+    .rk-lvl-mini {
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text-secondary);
+      border-radius: 4px;
+      padding: 0 4px;
+      height: 17px;
+      line-height: 15px;
+      font-size: 11px;
+      cursor: pointer;
+    }
+
+    .rk-lvl-mini:hover:not(:disabled) {
+      border-color: var(--accent);
+      color: var(--accent-text);
+      background: var(--accent-soft);
+    }
+
+    .rk-lvl-mini:disabled {
+      opacity: 0.3;
+      cursor: default;
+    }
+
+    .rk-links-list {
+      max-height: 130px;
       overflow-y: auto;
       font-size: 11px;
       display: none;
       flex-direction: column;
       gap: 4px;
-      padding-top: 4px;
+      padding-top: 2px;
     }
-    #bib-list a {
-      color: #1a73e8;
+
+    .rk-links-list a {
+      color: var(--accent-text);
       text-decoration: none;
       word-break: break-word;
     }
-    #status {
+
+    .rk-links-list a:hover {
+      text-decoration: underline;
+    }
+
+    .rk-export-row {
+      position: relative;
+      display: flex;
+      gap: 5px;
+    }
+
+    .rk-export-row .rukopis-btn {
+      text-align: center;
+      padding: 6px 3px;
+      font-weight: 500;
+    }
+
+    .rk-md-popover {
+      display: none;
+      position: absolute;
+      right: 0;
+      bottom: calc(100% + 5px);
+      min-width: 196px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 4px;
+      box-shadow: var(--shadow-toast);
+      z-index: 60;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .rk-md-popover.open {
+      display: flex;
+    }
+
+    .rk-popover-item {
+      width: 100%;
+      border: none;
+      background: transparent;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 11.5px;
+      text-align: left;
+      padding: 6px 8px;
+      border-radius: 5px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.12s, color 0.12s;
+    }
+
+    .rk-popover-item:hover:not(:disabled) {
+      background: var(--accent-soft);
+      color: var(--accent-text);
+    }
+
+    /* Compact Toggle Switches in Settings */
+    .rk-switch-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 3px 0;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .rk-switch-label {
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+      min-width: 0;
+      font-size: 11.5px;
+      color: var(--text);
+      line-height: 1.25;
+    }
+
+    .rk-switch-sub {
+      font-size: 10px;
+      color: var(--text-muted);
+    }
+
+    .rk-switch-input {
+      appearance: none;
+      -webkit-appearance: none;
+      position: relative;
+      width: 30px;
+      height: 17px;
+      border-radius: 999px;
+      background: var(--border);
+      border: 1px solid transparent;
+      flex-shrink: 0;
+      cursor: pointer;
+      transition: background 0.18s;
+      margin: 0;
+    }
+
+    .rk-switch-input::after {
+      content: "";
+      position: absolute;
+      top: 1.5px;
+      left: 2px;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: #ffffff;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+      transition: transform 0.18s;
+    }
+
+    .rk-switch-input:checked {
+      background: var(--accent-solid);
+    }
+
+    .rk-switch-input:checked::after {
+      transform: translateX(12px);
+    }
+
+    .rk-switch-input:disabled {
+      opacity: 0.55;
+      cursor: wait;
+    }
+
+    /* Footer & Toast */
+    .rk-footer-status {
+      padding: 6px 10px;
+      border-top: 1px solid var(--border);
+      background: var(--bg-card);
       font-size: 11px;
-      color: #5f6368;
-      min-height: 18px;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      min-height: 28px;
+      flex-shrink: 0;
+    }
+
+    #status {
+      flex: 1;
+      min-width: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    #rk-toast {
+      position: fixed;
+      left: 10px;
+      right: 10px;
+      bottom: 36px;
+      background: var(--toast-bg);
+      color: var(--toast-text);
+      padding: 7px 10px;
+      border-radius: 7px;
+      font-size: 11px;
+      line-height: 1.3;
+      box-shadow: var(--shadow-toast);
+      opacity: 0;
+      transform: translateY(6px);
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 50;
+      text-align: center;
+    }
+
+    #rk-toast.show {
+      opacity: 1;
+      transform: translateY(0);
     }
   </style>
 </head>
 <body>
-  <div class="card">
-    <p class="title">Форматирование / Formatting</p>
-    <p class="hint">Обновляет обычный текст и поля страницы, не затрагивая заголовки.</p>
-    <button onclick="runPreset('manuscript')">Издательство / Manuscript (Times 12pt)</button>
-    <button onclick="runPreset('book')">Книга / Book (Georgia 11pt)</button>
-    <button onclick="runPreset('web')">Веб / Light Novel (Arial 12pt)</button>
-    <button onclick="runPreset('academic')">Научная / Academic (ГОСТ / APA)</button>
-    <button onclick="runPreset('screenplay')">Сценарий / Screenplay (Courier 12pt)</button>
+  <div class="rk-tabs-bar">
+    <div class="rk-segmented" role="tablist">
+      <button type="button" class="rk-tab-btn" id="nav-btn-nav" role="tab" onclick="switchTab('nav')" data-i18n="tabNav">Навигация</button>
+      <button type="button" class="rk-tab-btn" id="nav-btn-doctor" role="tab" onclick="switchTab('doctor')" data-i18n="tabDoctor">Доктор</button>
+      <button type="button" class="rk-tab-btn" id="nav-btn-settings" role="tab" onclick="switchTab('settings')" data-i18n="tabSettings">Настройки</button>
+    </div>
+    <div class="header-actions">
+      <button type="button" class="header-pill" id="theme-toggle" onclick="cycleTheme()" title="Theme">◐</button>
+      <button type="button" class="header-pill" id="lang-toggle" onclick="toggleLang()" title="Language">RU</button>
+    </div>
   </div>
 
-  <div class="card">
-    <p class="title">Оформление диалогов / Dialogues</p>
-    <p class="hint">Применяется к выделенному тексту.</p>
-    <button onclick="runDialogues('ru')">🇷🇺 Русская система (— Реплика)</button>
-    <button onclick="runDialogues('en')">🇬🇧 English style (“Quote”)</button>
+  <!-- Tab 1: Navigation -->
+  <div class="rk-panel" id="tab-nav">
+    <div class="rk-nav-toolbar">
+      <div class="rk-level-row">
+        <button type="button" class="rukopis-btn" onclick="runSetHeading(1, this)" data-i18n-title="lvlH1Title" title="Заголовок 1">H1</button>
+        <button type="button" class="rukopis-btn" onclick="runSetHeading(2, this)" data-i18n-title="lvlH2Title" title="Заголовок 2">H2</button>
+        <button type="button" class="rukopis-btn" onclick="runSetHeading(3, this)" data-i18n-title="lvlH3Title" title="Заголовок 3">H3</button>
+        <button type="button" class="rukopis-btn" onclick="runSetHeading(0, this)" data-i18n-title="lvlNormalTitle" title="Обычный текст">¶</button>
+      </div>
+      <button type="button" class="rukopis-btn icon-btn rk-help-btn" onclick="showNavHelp()" data-i18n-title="navHint" title="Клик — переход. Перетащите для переноса; ‹ › меняет уровень.">?</button>
+      <button type="button" class="rukopis-btn icon-btn" onclick="loadStructure(this)" data-i18n-title="navRefreshTitle" title="Обновить структуру">↻</button>
+    </div>
+
+    <div class="rk-tree-scroll">
+      <div class="rukopis-tree" id="structure-tree">...</div>
+    </div>
+
+    <div class="rk-export-drawer" id="export-drawer">
+      <button type="button" class="rk-drawer-toggle" onclick="toggleExportDrawer()" aria-expanded="false">
+        <span data-i18n="exportTitle">Экспорт вкладки</span>
+        <span id="export-caret">▸</span>
+      </button>
+      <div class="rk-export-body" id="export-body">
+        <select id="export-scope" class="rk-select">
+          <option value="active" data-i18n="exportScopeActive">Текущая вкладка</option>
+          <option value="manuscript" data-i18n="exportScopeManuscript">Вкладка «Рукопись»</option>
+        </select>
+        <div class="rk-export-row">
+          <button type="button" class="rukopis-btn" onclick="runExport('docx', this)">.docx</button>
+          <button type="button" class="rukopis-btn" onclick="runExport('rtf', this)">.rtf</button>
+          <button type="button" class="rukopis-btn" onclick="runExport('txt', this)">.txt</button>
+          <button type="button" class="rukopis-btn" id="md-export-trigger" onclick="toggleMdMenu(event)" aria-haspopup="true" aria-expanded="false">.md ▾</button>
+          <div class="rk-md-popover" id="md-export-menu" role="menu">
+            <button type="button" class="rk-popover-item" role="menuitem" onclick="runMarkdownExport('full')" data-i18n="mdExpFull">Вся вкладка (.md)</button>
+            <button type="button" class="rk-popover-item" role="menuitem" onclick="runMarkdownExport('chapter')" data-i18n="mdExpChapter">Текущая глава (.md)</button>
+            <button type="button" class="rk-popover-item" role="menuitem" onclick="runMarkdownExport('obsidian')" data-i18n="mdExpObsidian">Главы для Obsidian (.zip)</button>
+          </div>
+        </div>
+      </div>
+    </div>
   </div>
 
-  <div class="card">
-    <p class="title">Источники и Список литературы</p>
-    <select id="bib-style">
-      <option value="gost">ГОСТ Р 7.0.5-2008</option>
-      <option value="apa">APA 7th</option>
-      <option value="chicago">Chicago</option>
-    </select>
-    <button onclick="runSources(true)">Сформировать и вставить в конец</button>
-    <button onclick="runSources(false)">Только собрать список</button>
-    <div id="bib-list"></div>
+  <!-- Tab 2: Doctor -->
+  <div class="rk-panel" id="tab-doctor">
+    <div class="rk-info-banner" data-i18n="doctorScopeHint">
+      Применяется к выделенному тексту, а если ничего не выделено — ко всей активной вкладке.
+    </div>
+
+    <div class="rk-flat-section">
+      <p class="rk-section-title" data-i18n="doctorQuickTitle">Комплексная уборка</p>
+      <p class="rk-hint" data-i18n="doctorQuickDesc">1) Сжимает пустые строки  2) Чистит пробелы  3) Кавычки «» и тире —</p>
+      <button type="button" class="rukopis-btn rk-btn-primary" onclick="runDoctor('doctorQuickClean', this, true)">
+        <span data-i18n="doctorQuickBtn">🩺 Вылечить всё</span>
+      </button>
+    </div>
+
+    <div class="rk-flat-section">
+      <p class="rk-section-title" data-i18n="doctorToolsTitle">Точечные команды</p>
+
+      <button type="button" class="rukopis-btn rk-doctor-btn" onclick="runDoctor('doctorRemoveEmptyLines', this, false)">
+        <span class="rk-doc-icon">↕</span>
+        <span class="rk-doc-btn-body">
+          <span class="rk-doc-btn-title" data-i18n="docEmptyTitle">Убрать пустые строки</span>
+          <span class="rk-doc-btn-sub" data-i18n="docEmptySub">Удаляет пустые абзацы (\r\r → \r)</span>
+        </span>
+      </button>
+
+      <button type="button" class="rukopis-btn rk-doctor-btn" onclick="runDoctor('doctorSoftBreaksToParagraphs', this, false)">
+        <span class="rk-doc-icon">↵</span>
+        <span class="rk-doc-btn-body">
+          <span class="rk-doc-btn-title" data-i18n="docSoftTitle">Мягкие переносы в абзацы</span>
+          <span class="rk-doc-btn-sub" data-i18n="docSoftSub">Shift+Enter → Enter (без поломки выравнивания)</span>
+        </span>
+      </button>
+
+      <button type="button" class="rukopis-btn rk-doctor-btn" onclick="runDoctor('doctorCleanSpaces', this, false)">
+        <span class="rk-doc-icon">⎵</span>
+        <span class="rk-doc-btn-body">
+          <span class="rk-doc-btn-title" data-i18n="docSpacesTitle">Очистить пробелы</span>
+          <span class="rk-doc-btn-sub" data-i18n="docSpacesSub">Двойные, по краям, перед , . ! ? : ;</span>
+        </span>
+      </button>
+
+      <button type="button" class="rukopis-btn rk-doctor-btn" onclick="runDoctor('doctorTypography', this, true)">
+        <span class="rk-doc-icon">«»</span>
+        <span class="rk-doc-btn-body">
+          <span class="rk-doc-btn-title" data-i18n="docTypoTitle">Типографика (кавычки и тире)</span>
+          <span class="rk-doc-btn-sub" data-i18n="docTypoSub">Прямые "" → «», дефис " - " → —</span>
+        </span>
+      </button>
+
+      <button type="button" class="rukopis-btn rk-doctor-btn" onclick="runDoctor('doctorCleanMarkdown', this, false)">
+        <span class="rk-doc-icon">#</span>
+        <span class="rk-doc-btn-body">
+          <span class="rk-doc-btn-title" data-i18n="docMdTitle">Очистить от Markdown (ИИ)</span>
+          <span class="rk-doc-btn-sub" data-i18n="docMdSub">Убирает **, __, `, а ### → заголовки Docs</span>
+        </span>
+      </button>
+
+      <button type="button" class="rukopis-btn rk-doctor-btn" onclick="runDoctor('doctorResetBackgroundAndFont', this, false)">
+        <span class="rk-doc-icon">🧹</span>
+        <span class="rk-doc-btn-body">
+          <span class="rk-doc-btn-title" data-i18n="docResetTitle">Сбросить фон и чужие шрифты</span>
+          <span class="rk-doc-btn-sub" data-i18n="docResetSub">Снимает заливку и шрифт, сохраняя B/I и ссылки</span>
+        </span>
+      </button>
+    </div>
   </div>
 
-  <div id="status">Готово</div>
+  <!-- Tab 3: Settings -->
+  <div class="rk-panel" id="tab-settings">
+    <div class="rk-flat-section">
+      <p class="rk-section-title" data-i18n="fmtTitle">Форматирование</p>
+      <p class="rk-hint" data-i18n="fmtHint">Форматирует весь документ (текст, заголовки и поля) под выбранный стандарт.</p>
+      <button type="button" class="rukopis-btn rukopis-btn-full" onclick="runPreset('manuscript', this)" data-i18n="presetManuscript">Издательство / Manuscript (Times 12pt)</button>
+      <button type="button" class="rukopis-btn rukopis-btn-full" onclick="runPreset('book', this)" data-i18n="presetBook">Книга / Book (Georgia 11pt)</button>
+      <button type="button" class="rukopis-btn rukopis-btn-full" onclick="runPreset('web', this)" data-i18n="presetWeb">Веб / Light Novel (Arial 12pt)</button>
+      <button type="button" class="rukopis-btn rukopis-btn-full" onclick="runPreset('academic', this)" data-i18n="presetAcademic">Научная / Academic (ГОСТ / APA)</button>
+      <button type="button" class="rukopis-btn rukopis-btn-full" onclick="runPreset('screenplay', this)" data-i18n="presetScreenplay">Сценарий / Screenplay (Courier 12pt)</button>
+    </div>
+
+    <div class="rk-flat-section">
+      <p class="rk-section-title" data-i18n="dlgTitle">Оформление диалогов</p>
+      <p class="rk-hint" data-i18n="dlgHint">Применяется к выделенному тексту в документе.</p>
+      <button type="button" class="rukopis-btn rukopis-btn-full" onclick="runDialogues('ru', this)" data-i18n="dlgRu">🇷🇺 Русская система (— Реплика)</button>
+      <button type="button" class="rukopis-btn rukopis-btn-full" onclick="runDialogues('en', this)" data-i18n="dlgEn">🇬🇧 English style (“Quote”)</button>
+    </div>
+
+    <div class="rk-flat-section">
+      <p class="rk-section-title" data-i18n="bibTitle">Источники и Список литературы</p>
+      <select id="bib-style" class="rk-select">
+        <option value="gost" data-i18n="bibOptGost">ГОСТ Р 7.0.5-2008</option>
+        <option value="apa">APA 7th</option>
+        <option value="chicago">Chicago</option>
+      </select>
+      <button type="button" class="rukopis-btn rukopis-btn-full" onclick="runSources(true, this)" data-i18n="bibInsert">Сформировать и вставить в конец</button>
+      <button type="button" class="rukopis-btn rukopis-btn-full" onclick="runSources(false, this)" data-i18n="bibCollect">Только собрать список</button>
+      <div id="bib-list" class="rk-links-list"></div>
+    </div>
+
+    <div class="rk-flat-section">
+      <p class="rk-section-title" data-i18n="mdSettingsTitle">Экспорт Markdown / Obsidian</p>
+      <label class="rk-switch-row">
+        <span class="rk-switch-label" data-i18n="mdOptIndex">Создавать 00 - Index.md в ZIP</span>
+        <input type="checkbox" class="rk-switch-input" id="opt-md-index" onchange="onMdPrefChange()">
+      </label>
+      <label class="rk-switch-row">
+        <span class="rk-switch-label">
+          <span data-i18n="mdOptFrontmatter">Добавлять YAML Frontmatter</span>
+          <span class="rk-switch-sub" data-i18n="mdOptFrontmatterSub">title, created, source: Google Docs</span>
+        </span>
+        <input type="checkbox" class="rk-switch-input" id="opt-md-frontmatter" onchange="onMdPrefChange()">
+      </label>
+    </div>
+  </div>
+
+  <div id="rk-toast" role="status" aria-live="polite"></div>
+
+  <div class="rk-footer-status">
+    <span id="status">Готово</span>
+  </div>
 
   <script>
-    function setBusy(busy, msg) {
-      document.querySelectorAll('button').forEach((b) => { b.disabled = busy; });
-      if (msg) document.getElementById('status').textContent = msg;
+    const STORAGE_TAB_KEY = 'gwriter_deep_active_tab';
+    const STORAGE_LANG_KEY = 'gwriter_deep_lang';
+    const STORAGE_THEME_KEY = 'gwriter_deep_theme';
+    const STORAGE_EXPORT_OPEN_KEY = 'gwriter_deep_export_open';
+    const STORAGE_MD_INDEX_KEY = 'gwriter_deep_md_index';
+    const STORAGE_MD_FM_KEY = 'gwriter_deep_md_frontmatter';
+
+    const I18N = {
+      ru: {
+        tabNav: 'Навигация',
+        tabDoctor: 'Доктор',
+        tabSettings: 'Настройки',
+        navRefreshTitle: 'Обновить структуру',
+        lvlH1Title: 'Заголовок 1 (курсор или выделение)',
+        lvlH2Title: 'Заголовок 2 (курсор или выделение)',
+        lvlH3Title: 'Заголовок 3 (курсор или выделение)',
+        lvlNormalTitle: 'Обычный текст (курсор или выделение)',
+        navHint: 'Клик — переход. Перетащите главу для переноса; ‹ › меняет уровень.',
+        exportTitle: 'Экспорт вкладки',
+        exportScopeActive: 'Текущая вкладка',
+        exportScopeManuscript: 'Вкладка «Рукопись»',
+        mdExpFull: 'Вся вкладка (.md)',
+        mdExpChapter: 'Текущая глава (.md)',
+        mdExpObsidian: 'Главы для Obsidian (.zip)',
+        mdSettingsTitle: 'Экспорт Markdown / Obsidian',
+        mdOptIndex: 'Создавать 00 - Index.md в ZIP',
+        mdOptFrontmatter: 'Добавлять YAML Frontmatter',
+        mdOptFrontmatterSub: 'title, created, source: Google Docs',
+        doctorScopeHint: 'Применяется к выделенному тексту, а если ничего не выделено — ко всей активной вкладке.',
+        doctorQuickTitle: 'Комплексная уборка',
+        doctorQuickDesc: '1) Сжимает пустые строки  2) Чистит пробелы  3) Кавычки «» и тире —',
+        doctorQuickBtn: '🩺 Вылечить всё',
+        doctorToolsTitle: 'Точечные команды',
+        docEmptyTitle: 'Убрать пустые строки',
+        docEmptySub: 'Удаляет пустые абзацы (\\r\\r → \\r)',
+        docSoftTitle: 'Мягкие переносы в абзацы',
+        docSoftSub: 'Shift+Enter → Enter (сохраняя стили)',
+        docSpacesTitle: 'Очистить пробелы',
+        docSpacesSub: 'Двойные, по краям, перед , . ! ? : ;',
+        docTypoTitle: 'Типографика (кавычки и тире)',
+        docTypoSub: 'Прямые "" → «», дефис " - " → —',
+        docMdTitle: 'Очистить от Markdown (ИИ)',
+        docMdSub: 'Убирает **, __, `, а ### → заголовки Docs',
+        docResetTitle: 'Сбросить фон и чужие шрифты',
+        docResetSub: 'Снимает заливку и шрифт, сохраняя B/I и ссылки',
+        fmtTitle: 'Форматирование',
+        fmtHint: 'Форматирует весь документ (текст, заголовки и поля) под выбранный стандарт.',
+        presetManuscript: 'Издательство (Times 12pt)',
+        presetBook: 'Книга (Georgia 11pt)',
+        presetWeb: 'Веб / Light Novel (Arial 12pt)',
+        presetAcademic: 'Научная (ГОСТ / APA)',
+        presetScreenplay: 'Сценарий (Courier 12pt)',
+        dlgTitle: 'Оформление диалогов',
+        dlgHint: 'Применяется к выделенному тексту в документе.',
+        dlgRu: '🇷🇺 Русская система (— Реплика)',
+        dlgEn: '🇬🇧 English style (“Quote”)',
+        bibTitle: 'Источники и Список литературы',
+        bibOptGost: 'ГОСТ Р 7.0.5-2008',
+        bibInsert: 'Сформировать и вставить в конец',
+        bibCollect: 'Только собрать список',
+        loadingStructure: 'Загрузка...',
+        noTabs: 'Вкладки не найдены.',
+        ready: 'Готово',
+        busyClean: 'Лечу документ...',
+        busyAction: 'Выполняю...',
+        busyPreset: 'Применяю пресет...',
+        busyDialogues: 'Форматирую диалоги...',
+        busySources: 'Анализ источников...',
+        busyExport: 'Готовлю {0}...',
+        busyMove: 'Переношу главу...',
+        busyHeading: 'Меняю уровень...',
+        presetApplied: 'Пресет «{0}» применён ({1} абз.).',
+        selectTextFirst: 'Выделите фрагмент текста в документе.',
+        cursorFirst: 'Поставьте курсор в абзац или выделите текст.',
+        dialoguesApplied: 'Диалоги ({0}) применены.',
+        noSources: 'Источники и ссылки не найдены.',
+        sourcesFound: 'Найдено источников: {0}',
+        exported: 'Скачано: {0} ({1})',
+        exportedZip: 'Скачано: {0} ({1} файлов)',
+        chapterNoCursor: 'Поставьте курсор в текст главы.',
+        chapterNotInHeading: 'Курсор не внутри главы (нужен заголовок H1 или H2).',
+        exportError: 'Ошибка экспорта: {0}',
+        movedSection: 'Глава перенесена.',
+        moveError: 'Ошибка переноса: {0}',
+        headingUpdated: 'Уровень заголовка обновлён.',
+        scopeSelection: 'выделение',
+        scopeBody: 'вся вкладка',
+        doctorFixed: 'Готово: исправлений {0} ({1}).',
+        doctorCleanNone: 'Чисто: исправления не требуются ({0}).',
+        errorPrefix: 'Ошибка: {0}',
+        themeTitleAuto: 'Тема: Авто',
+        themeTitleLight: 'Тема: Светлая',
+        themeTitleDark: 'Тема: Тёмная',
+        langTitle: 'Язык интерфейса: RU / EN'
+      },
+      en: {
+        tabNav: 'Navigation',
+        tabDoctor: 'Doctor',
+        tabSettings: 'Settings',
+        navRefreshTitle: 'Refresh outline',
+        lvlH1Title: 'Apply Heading 1 (cursor or selection)',
+        lvlH2Title: 'Apply Heading 2 (cursor or selection)',
+        lvlH3Title: 'Apply Heading 3 (cursor or selection)',
+        lvlNormalTitle: 'Apply Normal text (cursor or selection)',
+        navHint: 'Click to jump. Drag to move chapters; ‹ › changes level.',
+        exportTitle: 'Export Tab',
+        exportScopeActive: 'Current active tab',
+        exportScopeManuscript: '"Manuscript" tab',
+        mdExpFull: 'Entire tab (.md)',
+        mdExpChapter: 'Current chapter (.md)',
+        mdExpObsidian: 'Chapters for Obsidian (.zip)',
+        mdSettingsTitle: 'Markdown / Obsidian Export',
+        mdOptIndex: 'Create 00 - Index.md in ZIP',
+        mdOptFrontmatter: 'Add YAML Frontmatter',
+        mdOptFrontmatterSub: 'title, created, source: Google Docs',
+        doctorScopeHint: 'Applies to selected text, or to the entire active tab when nothing is selected.',
+        doctorQuickTitle: 'Quick Clean',
+        doctorQuickDesc: '1) Collapse blank lines  2) Clean spaces  3) Smart quotes & em-dashes',
+        doctorQuickBtn: '🩺 Quick Clean',
+        doctorToolsTitle: 'Targeted Fixes',
+        docEmptyTitle: 'Remove empty lines',
+        docEmptySub: 'Deletes blank paragraphs (\\r\\r → \\r)',
+        docSoftTitle: 'Soft breaks to paragraphs',
+        docSoftSub: 'Shift+Enter → Enter (preserves formatting)',
+        docSpacesTitle: 'Clean up spaces',
+        docSpacesSub: 'Doubles, edges, spaces before , . ! ? : ;',
+        docTypoTitle: 'Typography (quotes & dashes)',
+        docTypoSub: 'Straight "" → smart quotes, " - " → —',
+        docMdTitle: 'Strip AI Markdown',
+        docMdSub: 'Removes **, __, `, converts ### → Headings',
+        docResetTitle: 'Clear background & fonts',
+        docResetSub: 'Resets highlights/fonts, keeps B/I & links',
+        fmtTitle: 'Formatting',
+        fmtHint: 'Formats body text, headings, and page margins to the chosen standard.',
+        presetManuscript: 'Manuscript (Times 12pt)',
+        presetBook: 'Book (Georgia 11pt)',
+        presetWeb: 'Web / Light Novel (Arial 12pt)',
+        presetAcademic: 'Academic (APA / GOST)',
+        presetScreenplay: 'Screenplay (Courier 12pt)',
+        dlgTitle: 'Dialogue Formatting',
+        dlgHint: 'Applies to selected text in the document.',
+        dlgRu: '🇷🇺 Russian style (— Quote)',
+        dlgEn: '🇬🇧 English style (“Quote”)',
+        bibTitle: 'Sources & Bibliography',
+        bibOptGost: 'GOST R 7.0.5-2008',
+        bibInsert: 'Generate & append to end',
+        bibCollect: 'Collect list only',
+        loadingStructure: 'Loading...',
+        noTabs: 'No tabs found.',
+        ready: 'Ready',
+        busyClean: 'Cleaning document...',
+        busyAction: 'Applying fix...',
+        busyPreset: 'Applying preset...',
+        busyDialogues: 'Formatting dialogues...',
+        busySources: 'Scanning sources...',
+        busyExport: 'Preparing {0}...',
+        busyMove: 'Moving chapter...',
+        busyHeading: 'Updating heading...',
+        presetApplied: 'Preset "{0}" applied ({1} blocks).',
+        selectTextFirst: 'Select a text range in the document first.',
+        cursorFirst: 'Place cursor in a paragraph or select text.',
+        dialoguesApplied: 'Dialogues ({0}) formatted.',
+        noSources: 'No sources or citations found.',
+        sourcesFound: 'Sources found: {0}',
+        exported: 'Downloaded: {0} ({1})',
+        exportedZip: 'Downloaded: {0} ({1} files)',
+        chapterNoCursor: 'Place the cursor inside a chapter first.',
+        chapterNotInHeading: 'Cursor is not inside a chapter (requires H1 or H2 above).',
+        exportError: 'Export error: {0}',
+        movedSection: 'Chapter moved.',
+        moveError: 'Move error: {0}',
+        headingUpdated: 'Heading level updated.',
+        scopeSelection: 'selection',
+        scopeBody: 'active tab',
+        doctorFixed: 'Done: {0} fixes ({1}).',
+        doctorCleanNone: 'Clean: no issues found ({0}).',
+        errorPrefix: 'Error: {0}',
+        themeTitleAuto: 'Theme: Auto',
+        themeTitleLight: 'Theme: Light',
+        themeTitleDark: 'Theme: Dark',
+        langTitle: 'UI language: RU / EN'
+      }
+    };
+
+    let currentLang = (() => {
+      try {
+        const saved = localStorage.getItem(STORAGE_LANG_KEY);
+        if (saved === 'ru' || saved === 'en') return saved;
+      } catch (_) {}
+      return (navigator.language || '').toLowerCase().startsWith('ru') ? 'ru' : 'en';
+    })();
+
+    let currentTheme = (() => {
+      try {
+        const saved = localStorage.getItem(STORAGE_THEME_KEY);
+        if (saved === 'auto' || saved === 'light' || saved === 'dark') return saved;
+      } catch (_) {}
+      return 'auto';
+    })();
+
+    let activeTab = (() => {
+      try {
+        const saved = localStorage.getItem(STORAGE_TAB_KEY);
+        if (saved === 'nav' || saved === 'doctor' || saved === 'settings') return saved;
+      } catch (_) {}
+      return 'nav';
+    })();
+
+    let exportDrawerOpen = (() => {
+      try {
+        return localStorage.getItem(STORAGE_EXPORT_OPEN_KEY) === '1';
+      } catch (_) {}
+      return false;
+    })();
+
+    let mdPrefs = {
+      includeIndex: (() => {
+        try {
+          const saved = localStorage.getItem(STORAGE_MD_INDEX_KEY);
+          if (saved !== null) return saved !== '0';
+        } catch (_) {}
+        return true;
+      })(),
+      includeFrontmatter: (() => {
+        try {
+          const saved = localStorage.getItem(STORAGE_MD_FM_KEY);
+          if (saved !== null) return saved === '1';
+        } catch (_) {}
+        return false;
+      })()
+    };
+
+    function applyMdPrefsUI() {
+      const idxEl = document.getElementById('opt-md-index');
+      const fmEl = document.getElementById('opt-md-frontmatter');
+      if (idxEl) idxEl.checked = Boolean(mdPrefs.includeIndex);
+      if (fmEl) fmEl.checked = Boolean(mdPrefs.includeFrontmatter);
     }
 
-    function runPreset(key) {
-      setBusy(true, 'Применяю пресет...');
-      google.script.run
+    function onMdPrefChange() {
+      const idxEl = document.getElementById('opt-md-index');
+      const fmEl = document.getElementById('opt-md-frontmatter');
+      mdPrefs.includeIndex = idxEl ? idxEl.checked : true;
+      mdPrefs.includeFrontmatter = fmEl ? fmEl.checked : false;
+      try {
+        localStorage.setItem(STORAGE_MD_INDEX_KEY, mdPrefs.includeIndex ? '1' : '0');
+        localStorage.setItem(STORAGE_MD_FM_KEY, mdPrefs.includeFrontmatter ? '1' : '0');
+      } catch (_) {}
+      try {
+        google.script.run.saveExportPrefs(mdPrefs);
+      } catch (_) {}
+    }
+
+    function closeMdMenu() {
+      const menu = document.getElementById('md-export-menu');
+      const trigger = document.getElementById('md-export-trigger');
+      if (menu) menu.classList.remove('open');
+      if (trigger) trigger.setAttribute('aria-expanded', 'false');
+    }
+
+    function toggleMdMenu(e) {
+      if (e) e.stopPropagation();
+      if (isBusy) return;
+      const menu = document.getElementById('md-export-menu');
+      const trigger = document.getElementById('md-export-trigger');
+      if (!menu) return;
+      const next = !menu.classList.contains('open');
+      menu.classList.toggle('open', next);
+      if (trigger) trigger.setAttribute('aria-expanded', next ? 'true' : 'false');
+    }
+
+    function applyExportDrawerUI() {
+      const drawer = document.getElementById('export-drawer');
+      const caret = document.getElementById('export-caret');
+      const btn = drawer ? drawer.querySelector('.rk-drawer-toggle') : null;
+      if (drawer) drawer.classList.toggle('open', exportDrawerOpen);
+      if (caret) caret.textContent = exportDrawerOpen ? '▾' : '▸';
+      if (btn) btn.setAttribute('aria-expanded', exportDrawerOpen ? 'true' : 'false');
+      if (!exportDrawerOpen) closeMdMenu();
+    }
+
+    function toggleExportDrawer() {
+      exportDrawerOpen = !exportDrawerOpen;
+      try { localStorage.setItem(STORAGE_EXPORT_OPEN_KEY, exportDrawerOpen ? '1' : '0'); } catch (_) {}
+      applyExportDrawerUI();
+    }
+
+    function showNavHelp() {
+      showToast(tr('navHint'));
+    }
+
+    let isBusy = false;
+    let dragState = null;
+    let lastStructureData = null;
+    let toastTimer = null;
+
+    function tr(key, ...args) {
+      const dict = I18N[currentLang] || I18N.en;
+      let str = dict[key] || I18N.en[key] || key;
+      args.forEach((arg, idx) => {
+        str = str.replace(new RegExp('\\{' + idx + '\\}', 'g'), String(arg));
+      });
+      return str;
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('rk-toast');
+      if (!el || !msg) return;
+      el.textContent = msg;
+      el.classList.add('show');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        el.classList.remove('show');
+      }, 2400);
+    }
+
+    function applyThemeUI() {
+      document.documentElement.setAttribute('data-theme', currentTheme);
+      const btn = document.getElementById('theme-toggle');
+      if (!btn) return;
+      if (currentTheme === 'light') {
+        btn.textContent = '☀';
+        btn.title = tr('themeTitleLight');
+      } else if (currentTheme === 'dark') {
+        btn.textContent = '☾';
+        btn.title = tr('themeTitleDark');
+      } else {
+        btn.textContent = '◐';
+        btn.title = tr('themeTitleAuto');
+      }
+    }
+
+    function cycleTheme() {
+      const order = ['auto', 'light', 'dark'];
+      const next = order[(order.indexOf(currentTheme) + 1) % order.length];
+      currentTheme = next;
+      try { localStorage.setItem(STORAGE_THEME_KEY, currentTheme); } catch (_) {}
+      applyThemeUI();
+    }
+
+    function applyLanguageUI() {
+      document.querySelectorAll('[data-i18n]').forEach((el) => {
+        const key = el.getAttribute('data-i18n');
+        el.textContent = tr(key);
+      });
+      document.querySelectorAll('[data-i18n-title]').forEach((el) => {
+        const key = el.getAttribute('data-i18n-title');
+        el.title = tr(key);
+      });
+      const langBtn = document.getElementById('lang-toggle');
+      if (langBtn) {
+        langBtn.textContent = currentLang.toUpperCase();
+        langBtn.title = tr('langTitle');
+      }
+      applyThemeUI();
+      if (lastStructureData) {
+        renderStructure(lastStructureData);
+      } else {
+        const tree = document.getElementById('structure-tree');
+        if (tree) tree.textContent = tr('loadingStructure');
+      }
+      const statusEl = document.getElementById('status');
+      if (statusEl && !isBusy) {
+        statusEl.textContent = tr('ready');
+      }
+    }
+
+    function toggleLang() {
+      currentLang = currentLang === 'ru' ? 'en' : 'ru';
+      try { localStorage.setItem(STORAGE_LANG_KEY, currentLang); } catch (_) {}
+      applyLanguageUI();
+    }
+
+    function switchTab(tabKey) {
+      if (tabKey !== 'nav' && tabKey !== 'doctor' && tabKey !== 'settings') tabKey = 'nav';
+      activeTab = tabKey;
+      try { localStorage.setItem(STORAGE_TAB_KEY, tabKey); } catch (_) {}
+      closeMdMenu();
+
+      ['nav', 'doctor', 'settings'].forEach((k) => {
+        const btn = document.getElementById('nav-btn-' + k);
+        const panel = document.getElementById('tab-' + k);
+        if (btn) btn.classList.toggle('active', k === tabKey);
+        if (panel) panel.classList.toggle('active', k === tabKey);
+      });
+    }
+
+    function setBusy(busy, msg, activeBtn, toastOnDone) {
+      isBusy = busy;
+      document.querySelectorAll('button, select, input').forEach((el) => {
+        el.disabled = busy || el.dataset.permDisabled === '1';
+      });
+      document.querySelectorAll('.is-loading').forEach((el) => {
+        el.classList.remove('is-loading');
+      });
+      if (busy && activeBtn && activeBtn.classList) {
+        activeBtn.classList.add('is-loading');
+      }
+      if (msg) {
+        const el = document.getElementById('status');
+        el.textContent = msg;
+        el.title = msg;
+        if (!busy && toastOnDone) {
+          showToast(msg);
+        }
+      }
+    }
+
+    function runDoctor(fnName, btnEl, passLang) {
+      if (isBusy) return;
+      const busyMsg = fnName === 'doctorQuickClean' ? tr('busyClean') : tr('busyAction');
+      setBusy(true, busyMsg, btnEl);
+
+      const runner = google.script.run
         .withSuccessHandler((res) => {
-          setBusy(false, 'Пресет «' + res.label + '» применён (' + res.updatedParagraphs + ' абз.).');
+          const scopeText = res && res.scope === 'selection' ? tr('scopeSelection') : tr('scopeBody');
+          const count = res && typeof res.fixes === 'number' ? res.fixes : 0;
+          const doneMsg = count > 0 ? tr('doctorFixed', count, scopeText) : tr('doctorCleanNone', scopeText);
+          setBusy(false, doneMsg, null, true);
+          if (res && res.structureChanged || fnName === 'doctorQuickClean' || fnName === 'doctorRemoveEmptyLines' || fnName === 'doctorSoftBreaksToParagraphs') {
+            loadStructure();
+          }
         })
         .withFailureHandler((err) => {
-          setBusy(false, 'Ошибка: ' + (err.message || err));
+          setBusy(false, tr('errorPrefix', err.message || err), null, true);
+        });
+
+      if (passLang) {
+        runner[fnName](currentLang);
+      } else {
+        runner[fnName]();
+      }
+    }
+
+    function runPreset(key, btnEl) {
+      if (isBusy) return;
+      setBusy(true, tr('busyPreset'), btnEl);
+      google.script.run
+        .withSuccessHandler((res) => {
+          setBusy(false, tr('presetApplied', res.label, res.updatedParagraphs), null, true);
+        })
+        .withFailureHandler((err) => {
+          setBusy(false, tr('errorPrefix', err.message || err), null, true);
         })
         .applyPreset(key);
     }
 
-    function runDialogues(lang) {
-      setBusy(true, 'Форматирую диалоги...');
+    function runDialogues(lang, btnEl) {
+      if (isBusy) return;
+      setBusy(true, tr('busyDialogues'), btnEl);
       google.script.run
         .withSuccessHandler((res) => {
           if (!res.ok) {
-            setBusy(false, 'Выделите фрагмент текста в документе.');
+            setBusy(false, tr('selectTextFirst'), null, true);
             return;
           }
-          setBusy(false, 'Диалоги (' + lang.toUpperCase() + ') применены.');
+          setBusy(false, tr('dialoguesApplied', lang.toUpperCase()), null, true);
         })
         .withFailureHandler((err) => {
-          setBusy(false, 'Ошибка: ' + (err.message || err));
+          setBusy(false, tr('errorPrefix', err.message || err), null, true);
         })
         .formatDialogues(lang);
     }
 
-    function runSources(insertAtEnd) {
+    function runSources(insertAtEnd, btnEl) {
+      if (isBusy) return;
       const style = document.getElementById('bib-style').value;
-      setBusy(true, 'Анализ источников...');
+      setBusy(true, tr('busySources'), btnEl);
       google.script.run
         .withSuccessHandler((res) => {
           const list = document.getElementById('bib-list');
           list.innerHTML = '';
           if (!res.items || res.items.length === 0) {
             list.style.display = 'none';
-            setBusy(false, 'Источники и ссылки не найдены.');
+            setBusy(false, tr('noSources'), null, true);
             return;
           }
           res.items.forEach((item) => {
@@ -177,13 +1463,312 @@
             }
           });
           list.style.display = 'flex';
-          setBusy(false, 'Найдено источников: ' + res.items.length);
+          setBusy(false, tr('sourcesFound', res.items.length), null, true);
         })
         .withFailureHandler((err) => {
-          setBusy(false, 'Ошибка: ' + (err.message || err));
+          setBusy(false, tr('errorPrefix', err.message || err), null, true);
         })
         .collectSources(style, insertAtEnd);
     }
+
+    function triggerDownloadFromBase64(res) {
+      const bin = atob(res.base64);
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      const blob = new Blob([bytes], { type: res.mimeType });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = res.filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    function runExport(format, btnEl) {
+      if (isBusy) return;
+      closeMdMenu();
+      const scope = document.getElementById('export-scope').value || 'active';
+      setBusy(true, tr('busyExport', format.toUpperCase()), btnEl);
+      google.script.run
+        .withSuccessHandler((res) => {
+          triggerDownloadFromBase64(res);
+          setBusy(false, tr('exported', res.filename, res.tabTitle), null, true);
+        })
+        .withFailureHandler((err) => {
+          setBusy(false, tr('exportError', err.message || err), null, true);
+        })
+        .exportManuscript(format, scope);
+    }
+
+    function runMarkdownExport(mode) {
+      if (isBusy) return;
+      closeMdMenu();
+      const triggerBtn = document.getElementById('md-export-trigger');
+      const scope = document.getElementById('export-scope').value || 'active';
+      const label = mode === 'obsidian' ? 'ZIP' : 'MD';
+      setBusy(true, tr('busyExport', label), triggerBtn);
+
+      google.script.run
+        .withSuccessHandler((res) => {
+          if (!res || !res.ok) {
+            const errKey = res && res.error === 'NO_CURSOR' ? 'chapterNoCursor' : 'chapterNotInHeading';
+            setBusy(false, tr(errKey), null, true);
+            return;
+          }
+          triggerDownloadFromBase64(res);
+          const doneMsg = mode === 'obsidian'
+            ? tr('exportedZip', res.filename, res.fileCount || 1)
+            : tr('exported', res.filename, res.tabTitle);
+          setBusy(false, doneMsg, null, true);
+        })
+        .withFailureHandler((err) => {
+          setBusy(false, tr('exportError', err.message || err), null, true);
+        })
+        .exportMarkdown(mode, scope, {
+          includeIndex: mdPrefs.includeIndex,
+          includeFrontmatter: mdPrefs.includeFrontmatter,
+          lang: currentLang
+        });
+    }
+
+    function runSetHeading(level, btnEl) {
+      if (isBusy) return;
+      setBusy(true, tr('busyHeading'), btnEl);
+      google.script.run
+        .withSuccessHandler((res) => {
+          if (!res || !res.ok) {
+            setBusy(false, tr('cursorFirst'), null, true);
+            return;
+          }
+          if (res.structure) {
+            lastStructureData = res.structure;
+            renderStructure(res.structure);
+          }
+          setBusy(false, tr('headingUpdated'), null, true);
+        })
+        .withFailureHandler((err) => {
+          setBusy(false, tr('errorPrefix', err.message || err), null, true);
+        })
+        .setSelectionHeading(level);
+    }
+
+    function runShiftHeading(tabId, startIndex, delta) {
+      if (isBusy) return;
+      setBusy(true, tr('busyHeading'));
+      google.script.run
+        .withSuccessHandler((res) => {
+          if (res && res.structure) {
+            lastStructureData = res.structure;
+            renderStructure(res.structure);
+          }
+          setBusy(false, tr('headingUpdated'));
+        })
+        .withFailureHandler((err) => {
+          setBusy(false, tr('errorPrefix', err.message || err), null, true);
+        })
+        .shiftHeadingLevel(tabId, startIndex, delta);
+    }
+
+    function clearDropHighlights() {
+      document.querySelectorAll('.drop-before, .drop-into').forEach((el) => {
+        el.classList.remove('drop-before', 'drop-into');
+      });
+    }
+
+    function renderStructure(res) {
+      lastStructureData = res;
+      const root = document.getElementById('structure-tree');
+      root.innerHTML = '';
+      if (!res || !res.tabs || res.tabs.length === 0) {
+        root.textContent = tr('noTabs');
+        return;
+      }
+
+      res.tabs.forEach((tab) => {
+        const block = document.createElement('div');
+        block.className = 'tab-block';
+
+        const tabRow = document.createElement('div');
+        tabRow.className = 'rk-doc-tab' + (tab.active ? ' active' : '');
+        tabRow.textContent = tab.title;
+
+        tabRow.addEventListener('dragover', (e) => {
+          if (!dragState) return;
+          e.preventDefault();
+          clearDropHighlights();
+          tabRow.classList.add('drop-into');
+        });
+        tabRow.addEventListener('dragleave', () => tabRow.classList.remove('drop-into'));
+        tabRow.addEventListener('drop', (e) => {
+          e.preventDefault();
+          clearDropHighlights();
+          if (!dragState) return;
+          const src = dragState;
+          dragState = null;
+          runMoveSection(src.tabId, src.startIndex, src.endIndex, tab.tabId, null);
+        });
+        block.appendChild(tabRow);
+
+        (tab.headings || []).forEach((h) => {
+          const row = document.createElement('div');
+          row.className = 'rk-heading-item rk-heading-h' + h.level;
+          row.title = h.title;
+          row.draggable = true;
+
+          const titleSpan = document.createElement('span');
+          titleSpan.className = 'rk-h-title';
+          titleSpan.textContent = h.title;
+
+          const actions = document.createElement('span');
+          actions.className = 'rk-lvl-actions';
+
+          const promoteBtn = document.createElement('button');
+          promoteBtn.type = 'button';
+          promoteBtn.className = 'rk-lvl-mini';
+          promoteBtn.textContent = '‹';
+          if (h.level <= 1) {
+            promoteBtn.disabled = true;
+            promoteBtn.dataset.permDisabled = '1';
+          }
+          promoteBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            runShiftHeading(tab.tabId, h.startIndex, -1);
+          });
+
+          const demoteBtn = document.createElement('button');
+          demoteBtn.type = 'button';
+          demoteBtn.className = 'rk-lvl-mini';
+          demoteBtn.textContent = '›';
+          if (h.level >= 3) {
+            demoteBtn.disabled = true;
+            demoteBtn.dataset.permDisabled = '1';
+          }
+          demoteBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            runShiftHeading(tab.tabId, h.startIndex, 1);
+          });
+
+          actions.appendChild(promoteBtn);
+          actions.appendChild(demoteBtn);
+          row.appendChild(titleSpan);
+          row.appendChild(actions);
+
+          row.addEventListener('click', () => {
+            google.script.run.focusHeading(tab.tabId, h.startIndex);
+          });
+
+          row.addEventListener('dragstart', (e) => {
+            if (isBusy) {
+              e.preventDefault();
+              return;
+            }
+            dragState = {
+              tabId: tab.tabId,
+              startIndex: h.startIndex,
+              endIndex: h.endIndex
+            };
+            row.classList.add('dragging');
+            e.dataTransfer.effectAllowed = 'move';
+            e.dataTransfer.setData('text/plain', h.title);
+          });
+
+          row.addEventListener('dragend', () => {
+            dragState = null;
+            row.classList.remove('dragging');
+            clearDropHighlights();
+          });
+
+          row.addEventListener('dragover', (e) => {
+            if (!dragState) return;
+            e.preventDefault();
+            clearDropHighlights();
+            row.classList.add('drop-before');
+          });
+
+          row.addEventListener('dragleave', () => row.classList.remove('drop-before'));
+
+          row.addEventListener('drop', (e) => {
+            e.preventDefault();
+            clearDropHighlights();
+            if (!dragState) return;
+            const src = dragState;
+            dragState = null;
+            runMoveSection(src.tabId, src.startIndex, src.endIndex, tab.tabId, h.startIndex);
+          });
+
+          block.appendChild(row);
+        });
+
+        root.appendChild(block);
+      });
+    }
+
+    function runMoveSection(srcTabId, startIdx, endIdx, dstTabId, insertIdx) {
+      setBusy(true, tr('busyMove'));
+      google.script.run
+        .withSuccessHandler((res) => {
+          renderStructure(res);
+          setBusy(false, tr('movedSection'), null, true);
+        })
+        .withFailureHandler((err) => {
+          setBusy(false, tr('moveError', err.message || err), null, true);
+          loadStructure();
+        })
+        .moveSection(srcTabId, startIdx, endIdx, dstTabId, insertIdx);
+    }
+
+    function loadStructure(btnEl) {
+      if (btnEl && isBusy) return;
+      if (btnEl) {
+        setBusy(true, tr('loadingStructure'), btnEl);
+      }
+      google.script.run
+        .withSuccessHandler((res) => {
+          try {
+            if (!localStorage.getItem(STORAGE_LANG_KEY) && res && typeof res.isRu === 'boolean') {
+              currentLang = res.isRu ? 'ru' : 'en';
+              applyLanguageUI();
+            }
+            if (res && res.mdPrefs) {
+              if (localStorage.getItem(STORAGE_MD_INDEX_KEY) === null && typeof res.mdPrefs.includeIndex === 'boolean') {
+                mdPrefs.includeIndex = res.mdPrefs.includeIndex;
+              }
+              if (localStorage.getItem(STORAGE_MD_FM_KEY) === null && typeof res.mdPrefs.includeFrontmatter === 'boolean') {
+                mdPrefs.includeFrontmatter = res.mdPrefs.includeFrontmatter;
+              }
+              applyMdPrefsUI();
+            }
+          } catch (_) {}
+          renderStructure(res);
+          if (btnEl) {
+            setBusy(false, tr('ready'));
+          }
+        })
+        .withFailureHandler((err) => {
+          setBusy(false, tr('errorPrefix', err.message || err), null, true);
+        })
+        .getStructure();
+    }
+
+    document.addEventListener('click', (e) => {
+      const menu = document.getElementById('md-export-menu');
+      const row = menu ? menu.parentElement : null;
+      if (menu && menu.classList.contains('open') && row && !row.contains(e.target)) {
+        closeMdMenu();
+      }
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeMdMenu();
+    });
+
+    switchTab(activeTab);
+    applyExportDrawerUI();
+    applyMdPrefsUI();
+    applyLanguageUI();
+    loadStructure();
   </script>
 </body>
 </html>

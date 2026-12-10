@@ -21,6 +21,29 @@
   transform: translateX(272px);
 }
 
+/* Разведение с открытым сайдбаром Google Apps Script (GWriterDeep) */
+body:has(.script-application-sidebar:not([style*="display: none"])):not(.rukopis-focus) .script-application-sidebar {
+  position: fixed !important;
+  top: 56px !important;
+  right: 0 !important;
+  width: 272px !important;
+  height: 46vh !important;
+  z-index: 901 !important;
+  background: #f8f9fa !important;
+  border-left: 1px solid #dadce0 !important;
+  border-bottom: 1px solid #dadce0 !important;
+  box-shadow: -2px 0 8px rgba(0, 0, 0, 0.06) !important;
+}
+
+body:has(.script-application-sidebar:not([style*="display: none"])):not(.rukopis-focus) .script-application-sidebar-content {
+  width: 100% !important;
+  height: calc(100% - 36px) !important;
+}
+
+body:has(.script-application-sidebar:not([style*="display: none"])):not(.rukopis-focus) #rukopis-sidebar {
+  top: calc(56px + 46vh) !important;
+}
+
 #rukopis-sidebar-toggle {
   position: absolute;
   top: 12px;
@@ -260,12 +283,13 @@
 
 .rk-export-row {
   display: flex;
-  gap: 6px;
+  gap: 4px;
 }
 
 .rk-export-row .rukopis-btn {
+  min-width: 0;
   text-align: center;
-  padding: 6px 4px;
+  padding: 6px 2px;
 }
 
 .rk-footer-status {

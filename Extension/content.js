@@ -24,6 +24,7 @@
       exportDocx: '.docx',
       exportRtf: '.rtf',
       exportTxt: '.txt',
+      exportMd: '.md',
       hudTheme: 'Тема',
       hudTypewriter: 'Машинка',
       hudSound: 'Звук',
@@ -67,6 +68,7 @@
       exportDocx: '.docx',
       exportRtf: '.rtf',
       exportTxt: '.txt',
+      exportMd: '.md',
       hudTheme: 'Theme',
       hudTypewriter: 'Typewriter',
       hudSound: 'Sound',
@@ -286,6 +288,7 @@
             <button class="rukopis-btn" id="rk-export-docx">${t('exportDocx')}</button>
             <button class="rukopis-btn" id="rk-export-rtf">${t('exportRtf')}</button>
             <button class="rukopis-btn" id="rk-export-txt">${t('exportTxt')}</button>
+            <button class="rukopis-btn" id="rk-export-md">${t('exportMd')}</button>
           </div>
         </div>
       </div>
@@ -360,6 +363,7 @@
     document.getElementById('rk-export-docx').onclick = () => exportManuscript('docx');
     document.getElementById('rk-export-rtf').onclick = () => exportManuscript('rtf');
     document.getElementById('rk-export-txt').onclick = () => exportManuscript('txt');
+    document.getElementById('rk-export-md').onclick = () => exportManuscript('md');
 
     // HUD
     document.getElementById('rk-theme').onclick = () => {
@@ -1595,7 +1599,8 @@
       const formatPatterns = {
         docx: /(microsoft\s*word|\.docx)/i,
         rtf: /(rich\s*text|\.rtf)/i,
-        txt: /(обычный\s*текст|plain\s*text|\.txt)/i
+        txt: /(обычный\s*текст|plain\s*text|\.txt)/i,
+        md: /(markdown|\.md)/i
       };
       const pattern = formatPatterns[mode] || formatPatterns.txt;
       const formatItem = Array.from(document.querySelectorAll(SEL.menuItem)).find((el) =>

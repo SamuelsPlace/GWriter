@@ -53,6 +53,9 @@
   "exportTxt": {
     "message": ".txt"
   },
+  "exportMd": {
+    "message": ".md"
+  },
   "hudTheme": {
     "message": "Тема"
   },
