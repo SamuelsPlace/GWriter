@@ -1,0 +1,206 @@
+{
+  "extName": {
+    "message": "GWriter：Google 文档专注写作模式"
+  },
+  "extDesc": {
+    "message": "将 Google 文档打造成纯粹的写作工具：一键隐藏干扰界面、快速创建标题大纲、实时字数统计、打字机滚动与机械键盘音效。"
+  },
+  "panelToggleBtn": {
+    "message": "GWriter"
+  },
+  "panelToggleTip": {
+    "message": "展开或收起 GWriter 面板"
+  },
+  "focusBtn": {
+    "message": "专注模式"
+  },
+  "focusTip": {
+    "message": "进入专注模式（隐藏多余界面）"
+  },
+  "exitBtn": {
+    "message": "退出"
+  },
+  "exitTip": {
+    "message": "退出专注模式 (Esc)"
+  },
+  "addTabBtn": {
+    "message": "+ 标签页"
+  },
+  "addTabTip": {
+    "message": "新建文档标签页"
+  },
+  "addH1Btn": {
+    "message": "+H1"
+  },
+  "addH2Btn": {
+    "message": "+H2"
+  },
+  "addH3Btn": {
+    "message": "+H3"
+  },
+  "addH1Tip": {
+    "message": "设置为标题 1"
+  },
+  "addH2Tip": {
+    "message": "设置为标题 2"
+  },
+  "addH3Tip": {
+    "message": "设置为标题 3"
+  },
+  "structureTitle": {
+    "message": "文档结构"
+  },
+  "structureTip": {
+    "message": "浏览文档标签页与标题大纲"
+  },
+  "refreshTreeTitle": {
+    "message": "刷新结构"
+  },
+  "collapseTabTitle": {
+    "message": "折叠或展开此标签页"
+  },
+  "initStructureBtn": {
+    "message": "✨ 关联手稿"
+  },
+  "initStructureTitle": {
+    "message": "将默认标签页重命名为“Manuscript”"
+  },
+  "folderManuscript": {
+    "message": "Manuscript"
+  },
+  "exportTitle": {
+    "message": "导出"
+  },
+  "exportScopeTab": {
+    "message": "当前标签页"
+  },
+  "exportScopeH1": {
+    "message": "当前 H1"
+  },
+  "exportScopeH2": {
+    "message": "当前 H2"
+  },
+  "exportScopeH3": {
+    "message": "当前 H3"
+  },
+  "exportScopeTip": {
+    "message": "选择导出范围：当前标签页或当前标题章节"
+  },
+  "exportMdTip": {
+    "message": "下载 Markdown（Alt+点击复制到剪贴板）"
+  },
+  "exportTabOnlyTip": {
+    "message": "仅适用于整个当前标签页"
+  },
+  "statusCopiedMarkdown": {
+    "message": "已将“$1”的 Markdown 复制到剪贴板"
+  },
+  "statusMarkdownEmpty": {
+    "message": "未能提取用于 Markdown 的文本"
+  },
+  "exportDocx": {
+    "message": ".docx"
+  },
+  "exportRtf": {
+    "message": ".rtf"
+  },
+  "exportMd": {
+    "message": ".md"
+  },
+  "exportBtnTip": {
+    "message": "纯净导出当前活动标签页（$1 格式）"
+  },
+  "statsLabel": {
+    "message": "字数统计"
+  },
+  "statsTip": {
+    "message": "点击切换：单词数 → 字符数 → 隐藏（选中文本时显示选区统计）"
+  },
+  "hudTheme": {
+    "message": "主题"
+  },
+  "themeTip": {
+    "message": "切换深色与浅色专注主题"
+  },
+  "hudTypewriter": {
+    "message": "打字机模式"
+  },
+  "typewriterTip": {
+    "message": "让当前输入行保持在屏幕中央"
+  },
+  "hudSound": {
+    "message": "打字音效"
+  },
+  "soundTip": {
+    "message": "开启或关闭机械键盘打字音效"
+  },
+  "focusStatsWords": {
+    "message": "字数统计：$1 词"
+  },
+  "focusStatsChars": {
+    "message": "字数统计：$1 字符"
+  },
+  "focusStatsSelectionWords": {
+    "message": "字数统计：$1 词（已选中）"
+  },
+  "focusStatsSelectionChars": {
+    "message": "字数统计：$1 字符（已选中）"
+  },
+  "wordsShort": {
+    "message": "$1 词"
+  },
+  "statusReady": {
+    "message": "就绪"
+  },
+  "statusClickDoc": {
+    "message": "请先点击文档正文区域"
+  },
+  "statusStructureReady": {
+    "message": "文档结构已配置"
+  },
+  "statusExporting": {
+    "message": "正在生成导出文件..."
+  },
+  "statusTabAdded": {
+    "message": "已添加新标签页"
+  },
+  "statusAddTabNotFound": {
+    "message": "未找到添加标签页按钮"
+  },
+  "statusHeadingAdded": {
+    "message": "已应用标题 H$1"
+  },
+  "statusTabRenamed": {
+    "message": "标签页已重命名为“$1”"
+  },
+  "statusNoDefaultTab": {
+    "message": "已保留自定义标签页名称"
+  },
+  "statusEmptyTree": {
+    "message": "暂未检测到标签页或标题"
+  },
+  "statusExportStarted": {
+    "message": "已开始导出“$1”"
+  },
+  "statusExportMenuNotFound": {
+    "message": "无法打开“文件 → 下载”菜单"
+  },
+  "statusExportError": {
+    "message": "导出错误：$1"
+  },
+  "popupConnected": {
+    "message": "已连接至当前 Google 文档"
+  },
+  "popupOpenDocHint": {
+    "message": "请打开 Google 文档标签页以实时控制专注模式和标题"
+  },
+  "popupSectionFocus": {
+    "message": "专注环境"
+  },
+  "popupSectionHeadings": {
+    "message": "快速标题"
+  },
+  "popupShortcutHint": {
+    "message": "切换专注模式：Alt+Shift+F"
+  }
+}

@@ -1,0 +1,206 @@
+{
+  "extName": {
+    "message": "GWriter: Google ドキュメント用集中モード"
+  },
+  "extDesc": {
+    "message": "Google ドキュメントを快適な執筆環境へ。余分なUIを隠す集中モード、見出し構成ナビ、タイプライタースクロール、打鍵音を搭載。"
+  },
+  "panelToggleBtn": {
+    "message": "GWriter"
+  },
+  "panelToggleTip": {
+    "message": "GWriterパネルを開閉"
+  },
+  "focusBtn": {
+    "message": "集中モード"
+  },
+  "focusTip": {
+    "message": "集中モードを開始（画面のUIを非表示）"
+  },
+  "exitBtn": {
+    "message": "終了"
+  },
+  "exitTip": {
+    "message": "集中モードを終了 (Esc)"
+  },
+  "addTabBtn": {
+    "message": "+ タブ"
+  },
+  "addTabTip": {
+    "message": "新しいドキュメントタブを作成"
+  },
+  "addH1Btn": {
+    "message": "+H1"
+  },
+  "addH2Btn": {
+    "message": "+H2"
+  },
+  "addH3Btn": {
+    "message": "+H3"
+  },
+  "addH1Tip": {
+    "message": "見出し 1 を設定"
+  },
+  "addH2Tip": {
+    "message": "見出し 2 を設定"
+  },
+  "addH3Tip": {
+    "message": "見出し 3 を設定"
+  },
+  "structureTitle": {
+    "message": "構成・見出し"
+  },
+  "structureTip": {
+    "message": "タブと見出しの構成から移動"
+  },
+  "refreshTreeTitle": {
+    "message": "構成を更新"
+  },
+  "collapseTabTitle": {
+    "message": "このタブの折りたたみを切替"
+  },
+  "initStructureBtn": {
+    "message": "✨ 原稿タブを設定"
+  },
+  "initStructureTitle": {
+    "message": "既定のタブ名を「Manuscript」へ変更"
+  },
+  "folderManuscript": {
+    "message": "Manuscript"
+  },
+  "exportTitle": {
+    "message": "書き出し"
+  },
+  "exportScopeTab": {
+    "message": "現在のタブ"
+  },
+  "exportScopeH1": {
+    "message": "現在の H1"
+  },
+  "exportScopeH2": {
+    "message": "現在の H2"
+  },
+  "exportScopeH3": {
+    "message": "現在の H3"
+  },
+  "exportScopeTip": {
+    "message": "書き出し範囲を選択：現在のタブ全体または現在の見出し"
+  },
+  "exportMdTip": {
+    "message": "Markdownを保存（Alt+クリックでコピー）"
+  },
+  "exportTabOnlyTip": {
+    "message": "現在のタブ全体でのみ利用可能"
+  },
+  "statusCopiedMarkdown": {
+    "message": "「$1」のMarkdownをコピーしました"
+  },
+  "statusMarkdownEmpty": {
+    "message": "Markdown用のテキストを取得できませんでした"
+  },
+  "exportDocx": {
+    "message": ".docx"
+  },
+  "exportRtf": {
+    "message": ".rtf"
+  },
+  "exportMd": {
+    "message": ".md"
+  },
+  "exportBtnTip": {
+    "message": "現在のアクティブなタブを $1 形式で書き出し"
+  },
+  "statsLabel": {
+    "message": "文字数統計"
+  },
+  "statsTip": {
+    "message": "クリックで切替：単語数 → 文字数 → 非表示（選択範囲もカウント）"
+  },
+  "hudTheme": {
+    "message": "テーマ"
+  },
+  "themeTip": {
+    "message": "ダークテーマとライトテーマを切替"
+  },
+  "hudTypewriter": {
+    "message": "タイプライター"
+  },
+  "typewriterTip": {
+    "message": "入力中の行を常に画面中央に固定"
+  },
+  "hudSound": {
+    "message": "打鍵音"
+  },
+  "soundTip": {
+    "message": "メカニカルキーボードのタイプ音を切替"
+  },
+  "focusStatsWords": {
+    "message": "文字数統計: $1 語"
+  },
+  "focusStatsChars": {
+    "message": "文字数統計: $1 文字"
+  },
+  "focusStatsSelectionWords": {
+    "message": "文字数統計: $1 語（選択範囲）"
+  },
+  "focusStatsSelectionChars": {
+    "message": "文字数統計: $1 文字（選択範囲）"
+  },
+  "wordsShort": {
+    "message": "$1 語"
+  },
+  "statusReady": {
+    "message": "準備完了"
+  },
+  "statusClickDoc": {
+    "message": "先に本文内をクリックしてください"
+  },
+  "statusStructureReady": {
+    "message": "原稿構成は設定済みです"
+  },
+  "statusExporting": {
+    "message": "清書を作成中..."
+  },
+  "statusTabAdded": {
+    "message": "新しいタブを追加しました"
+  },
+  "statusAddTabNotFound": {
+    "message": "タブ追加ボタンが見つかりません"
+  },
+  "statusHeadingAdded": {
+    "message": "見出し H$1 を設定しました"
+  },
+  "statusTabRenamed": {
+    "message": "タブ名を「$1」に変更しました"
+  },
+  "statusNoDefaultTab": {
+    "message": "既存のタブ名を保持しました"
+  },
+  "statusEmptyTree": {
+    "message": "タブまたは見出しが見つかりません"
+  },
+  "statusExportStarted": {
+    "message": "「$1」のエクスポートを開始しました"
+  },
+  "statusExportMenuNotFound": {
+    "message": "「ファイル → ダウンロード」を開けませんでした"
+  },
+  "statusExportError": {
+    "message": "エクスポートエラー: $1"
+  },
+  "popupConnected": {
+    "message": "開いている Google ドキュメントと連携中"
+  },
+  "popupOpenDocHint": {
+    "message": "集中モードや見出し操作を使うには Google ドキュメントを開いてください"
+  },
+  "popupSectionFocus": {
+    "message": "集中環境"
+  },
+  "popupSectionHeadings": {
+    "message": "クイック見出し"
+  },
+  "popupShortcutHint": {
+    "message": "集中モード切替: Alt+Shift+F"
+  }
+}

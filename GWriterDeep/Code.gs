@@ -9,6 +9,7 @@
  */
 
 const PT_PER_CM = 28.3464567;
+const APP_VERSION = 'v1.4';
 
 function onInstall(e) {
   onOpen(e);
@@ -25,13 +26,13 @@ function onOpen(e) {
 function showFloatingWindow() {
   const html = HtmlService.createHtmlOutputFromFile('Sidebar')
     .setWidth(340)
-    .setHeight(560);
-  DocumentApp.getUi().showModelessDialog(html, '✒️ GWriter Deep');
+    .setHeight(580);
+  DocumentApp.getUi().showModelessDialog(html, '✒️ GWriter Deep ' + APP_VERSION);
 }
 
 function showSidebar() {
   const html = HtmlService.createHtmlOutputFromFile('Sidebar')
-    .setTitle('GWriterDeep')
+    .setTitle('GWriter Deep ' + APP_VERSION)
     .setWidth(300);
   DocumentApp.getUi().showSidebar(html);
 }
@@ -54,7 +55,7 @@ function getPresetConfigs_() {
           font: 'Times New Roman',
           size: 12,
           lineSpacing: 1.5,
-          alignment: LEFT,
+          alignment: JUSTIFY,
           spaceAfterPt: 0,
           firstLineCm: 1.25,
           marginsCm: { top: 2.5, bottom: 2.5, left: 2.5, right: 2.5 },
@@ -83,30 +84,30 @@ function getPresetConfigs_() {
       label: isRu ? 'Книга' : 'Book',
       font: 'Georgia',
       size: 11,
-      lineSpacing: 1.15,
+      lineSpacing: 1.25,
       alignment: JUSTIFY,
       spaceAfterPt: 0,
-      firstLineCm: 1.0,
-      marginsCm: { top: 2.0, bottom: 2.0, left: 2.0, right: 2.0 },
+      firstLineCm: 0.7,
+      marginsCm: { top: 1.8, bottom: 1.8, left: 1.8, right: 1.8 },
       headings: {
-        h1: { size: 16, bold: true, italic: false, align: CENTER, before: 18, after: 8 },
+        h1: { size: 15, bold: true, italic: false, align: CENTER, before: 16, after: 8 },
         h2: { size: 13, bold: true, italic: false, align: LEFT, before: 14, after: 6 },
         h3: { size: 11, bold: true, italic: true, align: LEFT, before: 10, after: 4 }
       }
     },
     web: {
       label: isRu ? 'Веб / Новелла' : 'Web / Light Novel',
-      font: 'Arial',
-      size: 12,
-      lineSpacing: 1.5,
+      font: 'Inter',
+      size: 11,
+      lineSpacing: 1.35,
       alignment: LEFT,
-      spaceAfterPt: 10,
+      spaceAfterPt: 6,
       firstLineCm: 0,
-      marginsCm: { top: 2.0, bottom: 2.0, left: 2.0, right: 2.0 },
+      marginsCm: { top: 1.5, bottom: 1.5, left: 1.5, right: 1.5 },
       headings: {
-        h1: { size: 16, bold: true, italic: false, align: LEFT, before: 16, after: 8 },
-        h2: { size: 14, bold: true, italic: false, align: LEFT, before: 14, after: 6 },
-        h3: { size: 12, bold: true, italic: false, align: LEFT, before: 10, after: 4 }
+        h1: { size: 15, bold: true, italic: false, align: LEFT, before: 14, after: 6 },
+        h2: { size: 13, bold: true, italic: false, align: LEFT, before: 12, after: 5 },
+        h3: { size: 12, bold: true, italic: true, align: LEFT, before: 10, after: 4 }
       }
     },
     academic: isRu
@@ -142,11 +143,11 @@ function getPresetConfigs_() {
         },
     screenplay: {
       label: isRu ? 'Сценарий' : 'Screenplay',
-      font: 'Courier New',
+      font: 'Courier Prime',
       size: 12,
       lineSpacing: 1.0,
       alignment: LEFT,
-      spaceAfterPt: 0,
+      spaceAfterPt: 6,
       firstLineCm: 0,
       marginsCm: isRu
         ? { top: 2.5, bottom: 2.5, left: 3.75, right: 2.5 }
@@ -175,6 +176,53 @@ function getActiveTabBody_(doc) {
   return doc.getBody();
 }
 
+function clearTableCellsBackgroundRecursive_(container) {
+  if (!container || typeof container.getNumChildren !== 'function') return 0;
+  let cleared = 0;
+  const n = container.getNumChildren();
+  for (let i = 0; i < n; i++) {
+    const child = container.getChild(i);
+    if (isUnsupportedElement_(child)) continue;
+    const t = child.getType();
+    if (t === DocumentApp.ElementType.TABLE_CELL) {
+      const cell = child.asTableCell();
+      if (cell.getBackgroundColor() !== null) {
+        cell.setBackgroundColor(null);
+        cleared++;
+      }
+      cleared += clearTableCellsBackgroundRecursive_(cell);
+    } else if (
+      t === DocumentApp.ElementType.TABLE ||
+      t === DocumentApp.ElementType.TABLE_ROW ||
+      t === DocumentApp.ElementType.BODY_SECTION
+    ) {
+      cleared += clearTableCellsBackgroundRecursive_(child);
+    }
+  }
+  return cleared;
+}
+
+function setForegroundColorPreservingLinks_(textEl, color) {
+  const raw = textEl.getText();
+  if (!raw) return 0;
+  const len = raw.length;
+  const indices = textEl.getTextAttributeIndices();
+  let changed = 0;
+
+  for (let i = 0; i < indices.length; i++) {
+    const start = indices[i];
+    const end = i + 1 < indices.length ? indices[i + 1] - 1 : len - 1;
+    if (start > end) continue;
+    const linkUrl = textEl.getLinkUrl(start);
+    const targetColor = linkUrl ? '#1155cc' : color;
+    if (textEl.getForegroundColor(start) !== targetColor) {
+      textEl.setForegroundColor(start, end, targetColor);
+      changed++;
+    }
+  }
+  return changed;
+}
+
 /**
  * Applies formatting preset to body text, headings (H1-H6/Title/Subtitle),
  * and document margins while preserving heading hierarchy.
@@ -192,110 +240,63 @@ function applyPreset(presetKey) {
   body.setMarginLeft(cfg.marginsCm.left * PT_PER_CM);
   body.setMarginRight(cfg.marginsCm.right * PT_PER_CM);
 
+  clearTableCellsBackgroundRecursive_(body);
+
   const firstLinePt = cfg.firstLineCm * PT_PER_CM;
-  const paragraphs = body.getParagraphs();
+  const blocks = [];
+  collectContainerParagraphsRecursive_(body, blocks);
   let updatedCount = 0;
 
-  paragraphs.forEach((p) => {
-    const heading = p.getHeading();
-    const text = p.editAsText();
-    const hasText = text.getText().length > 0;
+  blocks.forEach((block) => {
+    const isList = block.getType() === DocumentApp.ElementType.LIST_ITEM;
+    const heading = isList ? DocumentApp.ParagraphHeading.NORMAL : block.getHeading();
+    const text = block.editAsText();
+    const len = text.getText().length;
+
+    const bAttrs = block.getAttributes();
+    if (bAttrs[DocumentApp.Attribute.BACKGROUND_COLOR] !== null || bAttrs[DocumentApp.Attribute.FOREGROUND_COLOR] !== null) {
+      const clearPatch = {};
+      clearPatch[DocumentApp.Attribute.BACKGROUND_COLOR] = null;
+      clearPatch[DocumentApp.Attribute.FOREGROUND_COLOR] = null;
+      block.setAttributes(clearPatch);
+    }
 
     if (heading === DocumentApp.ParagraphHeading.NORMAL) {
-      p.setAlignment(cfg.alignment);
-      p.setLineSpacing(cfg.lineSpacing);
-      p.setSpacingAfter(cfg.spaceAfterPt);
-      p.setIndentFirstLine(firstLinePt);
-      p.setIndentStart(0);
-      if (hasText) {
+      block.setAlignment(cfg.alignment);
+      block.setLineSpacing(cfg.lineSpacing);
+      block.setSpacingBefore(0);
+      block.setSpacingAfter(cfg.spaceAfterPt);
+      if (!isList) {
+        block.setIndentFirstLine(firstLinePt);
+        block.setIndentStart(0);
+      }
+      if (len > 0) {
         text.setFontFamily(cfg.font);
         text.setFontSize(cfg.size);
+        text.setBackgroundColor(0, len - 1, null);
+        setForegroundColorPreservingLinks_(text, '#000000');
       }
     } else {
       const hStyle = getHeadingPresetStyle_(heading, cfg.headings);
-      p.setAlignment(hStyle.align);
-      p.setLineSpacing(cfg.lineSpacing);
-      p.setSpacingBefore(hStyle.before);
-      p.setSpacingAfter(hStyle.after);
-      p.setIndentFirstLine(0);
-      p.setIndentStart(0);
-      if (hasText) {
+      block.setAlignment(hStyle.align);
+      block.setLineSpacing(cfg.lineSpacing);
+      block.setSpacingBefore(hStyle.before);
+      block.setSpacingAfter(hStyle.after);
+      block.setIndentFirstLine(0);
+      block.setIndentStart(0);
+      if (len > 0) {
         text.setFontFamily(cfg.font);
         text.setFontSize(hStyle.size);
         text.setBold(hStyle.bold);
         text.setItalic(hStyle.italic);
+        text.setBackgroundColor(0, len - 1, null);
+        setForegroundColorPreservingLinks_(text, '#000000');
       }
     }
     updatedCount++;
   });
 
   return { ok: true, label: cfg.label, updatedParagraphs: updatedCount };
-}
-
-function transformDialogueText_(raw, lang) {
-  return raw
-    .split(/\r?\n/)
-    .map((line) => {
-      let text = line;
-      if (lang === 'ru') {
-        text = text.replace(/^[“"«]([^”"»]+)[”"»]\s*(.*)$/, (_, quote, tail) => {
-          const cleanTail = tail.replace(/^[-–—]\s*/, '').trim();
-          if (!cleanTail) return '—\u00A0' + quote.trim();
-          const cleanQuote = quote.replace(/,$/, '');
-          return '—\u00A0' + cleanQuote.trim() + ', — ' + cleanTail;
-        });
-        text = text.replace(/^[-–—]\s*/g, '—\u00A0');
-        text = text.replace(/\s+[-–]\s+/g, ' — ');
-      } else if (lang === 'en') {
-        if (/^[“"].*[”"]$/.test(text.trim())) return text;
-        if (/^[-–—]\s*(.+?),\s*[-–—]\s*(.+)$/.test(text)) {
-          text = text.replace(/^[-–—]\s*(.+?),\s*[-–—]\s*(.+)$/, '“$1,” $2');
-        } else {
-          text = text.replace(/^[-–—]\s*(.+)$/, '“$1”');
-        }
-      }
-      return text;
-    })
-    .join('\n');
-}
-
-/**
- * Formats dialogues in the active selection according to RU or EN rules.
- */
-function formatDialogues(lang) {
-  const doc = DocumentApp.getActiveDocument();
-  const selection = doc.getSelection();
-  if (!selection) {
-    return { ok: false, error: 'NO_SELECTION' };
-  }
-
-  let modified = 0;
-  selection.getRangeElements().forEach((rangeEl) => {
-    const el = rangeEl.getElement();
-    if (!el.editAsText) return;
-    const textEl = el.editAsText();
-
-    if (rangeEl.isPartial()) {
-      const start = rangeEl.getStartOffset();
-      const end = rangeEl.getEndOffsetInclusive();
-      const sub = textEl.getText().slice(start, end + 1);
-      const formatted = transformDialogueText_(sub, lang);
-      if (formatted !== sub) {
-        textEl.deleteText(start, end);
-        textEl.insertText(start, formatted);
-        modified++;
-      }
-    } else {
-      const full = textEl.getText();
-      const formatted = transformDialogueText_(full, lang);
-      if (formatted !== full) {
-        textEl.setText(formatted);
-        modified++;
-      }
-    }
-  });
-
-  return { ok: true, modified };
 }
 
 function unwrapGoogleRedirect_(rawHref) {
@@ -340,8 +341,8 @@ function formatCitationEntry_(entry, style, clarifyText) {
     }
     if (style === 'apa') {
       return hasAnchor
-        ? entry.anchor + '. (' + yyyy + '). Retrieved ' + monthDdYyyy + ', from ' + entry.url
-        : 'Retrieved ' + monthDdYyyy + ', from ' + entry.url;
+        ? entry.anchor + '. (n.d.). Retrieved ' + monthDdYyyy + ', from ' + entry.url
+        : '(n.d.). Retrieved ' + monthDdYyyy + ', from ' + entry.url;
     }
     return hasAnchor
       ? '“' + entry.anchor + '.” Accessed ' + monthDdYyyy + '. ' + entry.url + '.'
@@ -440,6 +441,52 @@ function collectSources(style, insertAtEnd) {
   }));
 
   if (insertAtEnd && formatted.length > 0) {
+    const totalChildren = body.getNumChildren();
+    let bibStart = -1;
+    let bibEnd = totalChildren - 1;
+    for (let i = 0; i < totalChildren; i++) {
+      const ch = body.getChild(i);
+      if (ch.getType() !== DocumentApp.ElementType.PARAGRAPH) continue;
+      const p = ch.asParagraph();
+      if (p.getHeading() === DocumentApp.ParagraphHeading.NORMAL) continue;
+      const lower = p.getText().trim().toLowerCase();
+      if (lower === 'список литературы' || lower === 'bibliography' || lower === 'references') {
+        bibStart = i;
+        bibEnd = totalChildren - 1;
+        for (let j = i + 1; j < totalChildren; j++) {
+          const nextCh = body.getChild(j);
+          if (nextCh.getType() === DocumentApp.ElementType.PARAGRAPH) {
+            const nextHeading = nextCh.asParagraph().getHeading();
+            if (nextHeading !== DocumentApp.ParagraphHeading.NORMAL) {
+              bibEnd = j - 1;
+              break;
+            }
+          }
+        }
+        break;
+      }
+    }
+
+    if (bibStart !== -1) {
+      if (bibStart === 0 && bibEnd === totalChildren - 1) {
+        body.appendParagraph(bibTitle).setHeading(DocumentApp.ParagraphHeading.HEADING2);
+        for (let i = bibEnd; i >= bibStart; i--) {
+          body.removeChild(body.getChild(i));
+        }
+        formatted.forEach((item) => body.appendParagraph(item.line));
+        return { ok: true, items: formatted };
+      }
+
+      for (let i = bibEnd; i >= bibStart; i--) {
+        body.removeChild(body.getChild(i));
+      }
+      if (bibStart < body.getNumChildren()) {
+        body.insertParagraph(bibStart, bibTitle).setHeading(DocumentApp.ParagraphHeading.HEADING2);
+        formatted.forEach((item, idx) => body.insertParagraph(bibStart + 1 + idx, item.line));
+        return { ok: true, items: formatted };
+      }
+    }
+
     body.appendParagraph(bibTitle).setHeading(DocumentApp.ParagraphHeading.HEADING2);
     formatted.forEach((item) => body.appendParagraph(item.line));
   }
@@ -494,21 +541,67 @@ function escapeRtfText_(str) {
   return out;
 }
 
+function paragraphRunsToRtf_(p, forceBold) {
+  let out = '';
+  const n = p.getNumChildren();
+  for (let c = 0; c < n; c++) {
+    const ch = p.getChild(c);
+    if (ch.getType() !== DocumentApp.ElementType.TEXT) continue;
+    const textEl = ch.asText();
+    const raw = textEl.getText();
+    if (!raw) continue;
+    const indices = textEl.getTextAttributeIndices();
+    for (let i = 0; i < indices.length; i++) {
+      const start = indices[i];
+      const end = i + 1 < indices.length ? indices[i + 1] - 1 : raw.length - 1;
+      if (start > end) continue;
+      const chunk = raw.slice(start, end + 1);
+      const escaped = escapeRtfText_(chunk);
+      const isBold = !forceBold && Boolean(textEl.isBold(start));
+      const isItalic = Boolean(textEl.isItalic(start));
+      const isUnder = Boolean(textEl.isUnderline(start));
+      const isStrike = Boolean(textEl.isStrikethrough(start));
+      let tags = '';
+      if (isBold) tags += '\\b';
+      if (isItalic) tags += '\\i';
+      if (isUnder) tags += '\\ul';
+      if (isStrike) tags += '\\strike';
+      out += tags ? '{' + tags + ' ' + escaped + '}' : escaped;
+    }
+  }
+  return out;
+}
+
 function bodyToRtf_(body) {
   const lines = ['{\\rtf1\\ansi\\deff0{\\fonttbl{\\f0 Georgia;}}\\uc1\\fs24\\sl276\\slmult1'];
-  body.getParagraphs().forEach((p) => {
-    const text = p.getText().trim();
-    if (!text) return;
-    const escaped = escapeRtfText_(text);
-    const heading = p.getHeading();
-    if (heading === DocumentApp.ParagraphHeading.HEADING1) {
-      lines.push('\\pard\\sb240\\sa120\\b\\fs32 ' + escaped + '\\b0\\fs24\\par');
-    } else if (heading === DocumentApp.ParagraphHeading.HEADING2 || heading === DocumentApp.ParagraphHeading.HEADING3) {
-      lines.push('\\pard\\sb180\\sa80\\b\\fs28 ' + escaped + '\\b0\\fs24\\par');
-    } else {
-      lines.push('\\pard\\fi360\\sa60\\fs24 ' + escaped + '\\par');
+  const total = body.getNumChildren();
+  for (let i = 0; i < total; i++) {
+    const child = body.getChild(i);
+    if (isUnsupportedElement_(child)) continue;
+    const t = child.getType();
+    if (t === DocumentApp.ElementType.PARAGRAPH) {
+      const p = child.asParagraph();
+      if (!p.getText().trim()) continue;
+      const heading = p.getHeading();
+      const isH1 = heading === DocumentApp.ParagraphHeading.HEADING1 || heading === DocumentApp.ParagraphHeading.TITLE;
+      const isH23 = heading === DocumentApp.ParagraphHeading.HEADING2 || heading === DocumentApp.ParagraphHeading.HEADING3 || heading === DocumentApp.ParagraphHeading.SUBTITLE;
+      const rtfBody = paragraphRunsToRtf_(p, isH1 || isH23);
+      if (!rtfBody) continue;
+      if (isH1) {
+        lines.push('\\pard\\sb240\\sa120\\b\\fs32 ' + rtfBody + '\\b0\\fs24\\par');
+      } else if (isH23) {
+        lines.push('\\pard\\sb180\\sa80\\b\\fs28 ' + rtfBody + '\\b0\\fs24\\par');
+      } else {
+        lines.push('\\pard\\fi360\\sa60\\fs24 ' + rtfBody + '\\par');
+      }
+    } else if (t === DocumentApp.ElementType.LIST_ITEM) {
+      const li = child.asListItem();
+      if (!li.getText().trim()) continue;
+      const rtfBody = paragraphRunsToRtf_(li, false);
+      if (!rtfBody) continue;
+      lines.push('\\pard\\fi-240\\li720\\sa60\\fs24 \\bullet\\tab ' + rtfBody + '\\par');
     }
-  });
+  }
   lines.push('}');
   return lines.join('\n');
 }
@@ -597,13 +690,31 @@ function wrapInlineMdStyle_(str, bold, italic) {
     .join('');
 }
 
-function blockInlineToMarkdown_(blockEl, headingLevel) {
+function blockInlineToMarkdown_(blockEl, headingLevel, footnotes) {
   const segments = [];
   const nChildren = blockEl.getNumChildren();
 
   for (let c = 0; c < nChildren; c++) {
     const child = blockEl.getChild(c);
-    if (child.getType() !== DocumentApp.ElementType.TEXT) continue;
+    const cType = child.getType();
+    if (cType === DocumentApp.ElementType.FOOTNOTE) {
+      if (Array.isArray(footnotes)) {
+        let fnText = '';
+        try {
+          fnText = child.asFootnote().getFootnoteContents().getText().replace(/\s+/g, ' ').trim();
+        } catch (_) {}
+        const fnNum = footnotes.length + 1;
+        footnotes.push(fnText);
+        segments.push({
+          text: '[^' + fnNum + ']',
+          bold: false,
+          italic: false,
+          linkUrl: null
+        });
+      }
+      continue;
+    }
+    if (cType !== DocumentApp.ElementType.TEXT) continue;
     const textEl = child.asText();
     const raw = textEl.getText();
     if (!raw) continue;
@@ -701,7 +812,7 @@ function isOrderedGlyph_(glyphType) {
   );
 }
 
-function tableToMarkdown_(tableEl) {
+function tableToMarkdown_(tableEl, footnotes) {
   const numRows = tableEl.getNumRows();
   if (numRows === 0) return '';
   const rows = [];
@@ -718,7 +829,7 @@ function tableToMarkdown_(tableEl) {
       for (let k = 0; k < cellEl.getNumChildren(); k++) {
         const ch = cellEl.getChild(k);
         if (ch.getType() === DocumentApp.ElementType.PARAGRAPH || ch.getType() === DocumentApp.ElementType.LIST_ITEM) {
-          const line = blockInlineToMarkdown_(ch, 0).replace(/ {2}\n/g, '<br>').replace(/\|/g, '\\|').trim();
+          const line = blockInlineToMarkdown_(ch, 0, footnotes).replace(/ {2}\n/g, '<br>').replace(/\|/g, '\\|').trim();
           if (line) cellParts.push(line);
         }
       }
@@ -744,6 +855,7 @@ function elementsRangeToMarkdown_(body, startIdx, endIdx) {
   const s = Math.max(0, startIdx);
   const e = Math.min(total - 1, endIdx);
   const blocks = [];
+  const footnotes = [];
   const listCounters = {};
 
   for (let i = s; i <= e; i++) {
@@ -753,14 +865,14 @@ function elementsRangeToMarkdown_(body, startIdx, endIdx) {
     if (type === DocumentApp.ElementType.PARAGRAPH) {
       const p = child.asParagraph();
       const lvl = headingLevelAllMd_(p.getHeading());
-      const inline = blockInlineToMarkdown_(p, lvl);
+      const inline = blockInlineToMarkdown_(p, lvl, footnotes);
       const trimmed = lvl > 0 ? inline : inline.replace(/^[ \t]+|[ \t]+$/g, '');
       if (!trimmed) continue;
       const line = lvl > 0 ? '#'.repeat(lvl) + ' ' + trimmed : trimmed;
       blocks.push({ kind: lvl > 0 ? 'heading' : 'para', text: line });
     } else if (type === DocumentApp.ElementType.LIST_ITEM) {
       const li = child.asListItem();
-      const inline = blockInlineToMarkdown_(li, 0).trim();
+      const inline = blockInlineToMarkdown_(li, 0, footnotes).trim();
       const nest = Math.max(0, li.getNestingLevel ? li.getNestingLevel() : 0);
       const indent = '  '.repeat(nest);
       const listId = typeof li.getListId === 'function' ? String(li.getListId() || 'default') : 'default';
@@ -778,7 +890,7 @@ function elementsRangeToMarkdown_(body, startIdx, endIdx) {
     } else if (type === DocumentApp.ElementType.HORIZONTAL_RULE || type === DocumentApp.ElementType.PAGE_BREAK) {
       blocks.push({ kind: 'rule', text: '---' });
     } else if (type === DocumentApp.ElementType.TABLE) {
-      const mdTable = tableToMarkdown_(child.asTable());
+      const mdTable = tableToMarkdown_(child.asTable(), footnotes);
       if (mdTable) blocks.push({ kind: 'table', text: mdTable });
     }
   }
@@ -790,6 +902,10 @@ function elementsRangeToMarkdown_(body, startIdx, endIdx) {
       out += sameList ? '\n' : '\n\n';
     }
     out += blocks[i].text;
+  }
+  if (footnotes.length > 0) {
+    const fnLines = footnotes.map((txt, idx) => '[^' + (idx + 1) + ']: ' + txt);
+    out += (out ? '\n\n' : '') + fnLines.join('\n');
   }
   return out;
 }
@@ -1057,15 +1173,21 @@ function exportManuscript(format, scope) {
     (target.tabId ? '&tab=' + encodeURIComponent(target.tabId) : '');
   const res = UrlFetchApp.fetch(url, {
     headers: { Authorization: 'Bearer ' + ScriptApp.getOAuthToken() },
-    muteHttpExceptions: true
+    muteHttpExceptions: true,
+    followRedirects: false
   });
-  if (res.getResponseCode() !== 200) {
-    throw new Error('Export HTTP ' + res.getResponseCode());
+  const code = res.getResponseCode();
+  if (code !== 200) {
+    throw new Error('Export HTTP ' + code + ' (проверьте права доступа к документу / scope drive.readonly)');
+  }
+  const bytes = res.getBlob().getBytes();
+  if (!bytes || bytes.length < 2 || bytes[0] !== 0x50 || bytes[1] !== 0x4b) {
+    throw new Error('Экспорт вернул не DOCX (возможно, недостаточно прав OAuth)');
   }
   return {
     filename: safeName + '.docx',
     mimeType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
-    base64: Utilities.base64Encode(res.getBlob().getBytes()),
+    base64: Utilities.base64Encode(bytes),
     tabTitle: target.title
   };
 }
@@ -1148,6 +1270,7 @@ function getStructure() {
 
   return {
     ok: true,
+    version: APP_VERSION,
     isRu: isRussianLocale_(),
     mdPrefs: getExportPrefs_(),
     tabs: tabs
@@ -1267,15 +1390,18 @@ function setSelectionHeading(level) {
 /**
  * Promotes or demotes a heading inside the document outline tree (clamped to H1-H3).
  */
-function shiftHeadingLevel(tabId, startIndex, delta) {
+function shiftHeadingLevel(tabId, startIndex, delta, expectedTitle) {
   const doc = DocumentApp.getActiveDocument();
   const tab = getAllDocumentTabs_(doc).find((t) => t.tabId === tabId);
   if (!tab || startIndex < 0 || startIndex >= tab.body.getNumChildren()) {
-    return { ok: false, error: 'NOT_FOUND' };
+    throw new Error('Документ изменился, обновите структуру');
   }
   const child = tab.body.getChild(startIndex);
-  if (child.getType() !== DocumentApp.ElementType.PARAGRAPH) {
-    return { ok: false, error: 'NOT_PARAGRAPH' };
+  if (
+    child.getType() !== DocumentApp.ElementType.PARAGRAPH ||
+    (expectedTitle !== undefined && expectedTitle !== null && child.asParagraph().getText().trim() !== expectedTitle)
+  ) {
+    throw new Error('Документ изменился, обновите структуру');
   }
   const p = child.asParagraph();
   const curLevel = headingToLevel_(p.getHeading()) || 1;
@@ -1325,7 +1451,7 @@ function insertBodyChildAt_(body, index, element) {
  * Moves a heading section [startIndex..endIndex] from sourceTabId to targetTabId
  * at targetInsertIndex (or at the end of targetTabId if targetInsertIndex == null).
  */
-function moveSection(sourceTabId, startIndex, endIndex, targetTabId, targetInsertIndex) {
+function moveSection(sourceTabId, startIndex, endIndex, targetTabId, targetInsertIndex, expectedTitle, targetExpectedTitle) {
   const doc = DocumentApp.getActiveDocument();
   const tabs = getAllDocumentTabs_(doc);
   const srcTab = tabs.find((t) => t.tabId === sourceTabId);
@@ -1338,21 +1464,72 @@ function moveSection(sourceTabId, startIndex, endIndex, targetTabId, targetInser
   const dstBody = dstTab.body;
   const srcTotal = srcBody.getNumChildren();
 
-  if (startIndex < 0 || endIndex >= srcTotal || startIndex > endIndex) {
+  if (startIndex < 0 || startIndex >= srcTotal) {
+    throw new Error('Документ изменился, обновите структуру');
+  }
+
+  const head = srcBody.getChild(startIndex);
+  if (
+    head.getType() !== DocumentApp.ElementType.PARAGRAPH ||
+    (expectedTitle !== undefined && expectedTitle !== null && head.asParagraph().getText().trim() !== expectedTitle)
+  ) {
+    throw new Error('Документ изменился, обновите структуру');
+  }
+
+  const headLevel = headingToLevel_(head.asParagraph().getHeading());
+  if (headLevel === 0) {
+    throw new Error('Документ изменился, обновите структуру');
+  }
+
+  // Пересчитываем актуальный конец секции на сервере, чтобы не опираться на устаревший endIndex
+  let actualEndIndex = srcTotal - 1;
+  for (let j = startIndex + 1; j < srcTotal; j++) {
+    const ch = srcBody.getChild(j);
+    if (ch.getType() !== DocumentApp.ElementType.PARAGRAPH) continue;
+    const lvl = headingToLevel_(ch.asParagraph().getHeading());
+    if (lvl > 0 && lvl <= headLevel && ch.asParagraph().getText().trim()) {
+      actualEndIndex = j - 1;
+      break;
+    }
+  }
+
+  if (actualEndIndex < startIndex || actualEndIndex >= srcTotal) {
     throw new Error('Некорректный диапазон секции');
   }
 
-  const sameTab = sourceTabId === targetTabId;
-  let insertAt = targetInsertIndex === null || targetInsertIndex === undefined
-    ? dstBody.getNumChildren()
-    : Math.max(0, Math.min(dstBody.getNumChildren(), targetInsertIndex));
+  const movable = ['PARAGRAPH', 'LIST_ITEM', 'TABLE'];
+  for (let i = startIndex; i <= actualEndIndex; i++) {
+    if (movable.indexOf(String(srcBody.getChild(i).getType())) === -1) {
+      throw new Error('В разделе есть блок, который нельзя перенести');
+    }
+  }
 
-  if (sameTab && insertAt >= startIndex && insertAt <= endIndex + 1) {
+  const sameTab = sourceTabId === targetTabId;
+  let insertAt;
+  if (targetInsertIndex === null || targetInsertIndex === undefined) {
+    insertAt = dstBody.getNumChildren();
+  } else {
+    if (targetExpectedTitle) {
+      if (targetInsertIndex < 0 || targetInsertIndex >= dstBody.getNumChildren()) {
+        throw new Error('Документ изменился, обновите структуру');
+      }
+      const dstHead = dstBody.getChild(targetInsertIndex);
+      if (
+        dstHead.getType() !== DocumentApp.ElementType.PARAGRAPH ||
+        dstHead.asParagraph().getText().trim() !== targetExpectedTitle
+      ) {
+        throw new Error('Документ изменился, обновите структуру');
+      }
+    }
+    insertAt = Math.max(0, Math.min(dstBody.getNumChildren(), targetInsertIndex));
+  }
+
+  if (sameTab && insertAt >= startIndex && insertAt <= actualEndIndex + 1) {
     return getStructure();
   }
 
   const copies = [];
-  for (let i = startIndex; i <= endIndex; i++) {
+  for (let i = startIndex; i <= actualEndIndex; i++) {
     copies.push(srcBody.getChild(i));
   }
 
@@ -1366,14 +1543,25 @@ function moveSection(sourceTabId, startIndex, endIndex, targetTabId, targetInser
     insertAt = 0;
   }
 
-  let insertedCount = 0;
-  for (let i = 0; i < copies.length; i++) {
-    const inserted = insertBodyChildAt_(dstBody, insertAt + insertedCount, copies[i]);
-    if (inserted) insertedCount++;
+  const insertedElements = [];
+  try {
+    for (let i = 0; i < copies.length; i++) {
+      const inserted = insertBodyChildAt_(dstBody, insertAt + insertedElements.length, copies[i]);
+      if (!inserted) {
+        throw new Error('В разделе есть блок, который нельзя перенести');
+      }
+      insertedElements.push(inserted);
+    }
+  } catch (err) {
+    for (let k = insertedElements.length - 1; k >= 0; k--) {
+      try { dstBody.removeChild(insertedElements[k]); } catch (_) {}
+    }
+    throw err;
   }
 
+  const insertedCount = insertedElements.length;
   let removeStart = startIndex;
-  let removeEnd = endIndex;
+  let removeEnd = actualEndIndex;
   if (sameTab && insertAt <= startIndex) {
     removeStart += insertedCount;
     removeEnd += insertedCount;
@@ -1392,8 +1580,18 @@ function moveSection(sourceTabId, startIndex, endIndex, targetTabId, targetInser
 }
 
 /* ============================================================================
- * GWriter Deep — Doctor (Document Cleanup & Repair)
+ * GWriter Deep — Doctor (Document Cleanup, Typography, Markdown & Dialogues)
  * ========================================================================== */
+
+function isUnsupportedElement_(el) {
+  if (!el) return false;
+  try {
+    const t = el.getType();
+    return t === DocumentApp.ElementType.UNSUPPORTED || String(t) === 'UNSUPPORTED';
+  } catch (e) {
+    return true;
+  }
+}
 
 function getDoctorBlockContainer_(el) {
   let cur = el;
@@ -1408,11 +1606,15 @@ function getDoctorBlockContainer_(el) {
   return null;
 }
 
-function collectContainerParagraphsRecursive_(container, out) {
+function collectContainerParagraphsRecursive_(container, out, stats) {
   if (!container || typeof container.getNumChildren !== 'function') return;
   const n = container.getNumChildren();
   for (let i = 0; i < n; i++) {
     const child = container.getChild(i);
+    if (isUnsupportedElement_(child)) {
+      if (stats) stats.skippedUnsupported++;
+      continue;
+    }
     const t = child.getType();
     if (t === DocumentApp.ElementType.PARAGRAPH || t === DocumentApp.ElementType.LIST_ITEM) {
       out.push(child);
@@ -1421,7 +1623,7 @@ function collectContainerParagraphsRecursive_(container, out) {
       t === DocumentApp.ElementType.TABLE_ROW ||
       t === DocumentApp.ElementType.TABLE_CELL
     ) {
-      collectContainerParagraphsRecursive_(child, out);
+      collectContainerParagraphsRecursive_(child, out, stats);
     }
   }
 }
@@ -1431,6 +1633,7 @@ function collectBlockTextSlices_(blockEl, out) {
   const n = blockEl.getNumChildren();
   for (let i = 0; i < n; i++) {
     const child = blockEl.getChild(i);
+    if (isUnsupportedElement_(child)) continue;
     if (child.getType() === DocumentApp.ElementType.TEXT) {
       const textEl = child.asText();
       const len = textEl.getText().length;
@@ -1438,6 +1641,7 @@ function collectBlockTextSlices_(blockEl, out) {
         out.push({
           textEl: textEl,
           blockEl: blockEl,
+          blockKey: getElementPathKey_(blockEl),
           sliceStart: 0,
           sliceEnd: len - 1,
           isPartial: false
@@ -1447,16 +1651,22 @@ function collectBlockTextSlices_(blockEl, out) {
   }
 }
 
-function collectElementTextSlicesRecursive_(el, out) {
+function collectElementTextSlicesRecursive_(el, out, stats) {
   if (!el) return;
+  if (isUnsupportedElement_(el)) {
+    if (stats) stats.skippedUnsupported++;
+    return;
+  }
   const t = el.getType();
   if (t === DocumentApp.ElementType.TEXT) {
     const textEl = el.asText();
     const len = textEl.getText().length;
     if (len > 0) {
+      const blockEl = getDoctorBlockContainer_(textEl);
       out.push({
         textEl: textEl,
-        blockEl: getDoctorBlockContainer_(textEl),
+        blockEl: blockEl,
+        blockKey: getElementPathKey_(blockEl),
         sliceStart: 0,
         sliceEnd: len - 1,
         isPartial: false
@@ -1472,23 +1682,24 @@ function collectElementTextSlicesRecursive_(el, out) {
   ) {
     const n = el.getNumChildren();
     for (let i = 0; i < n; i++) {
-      collectElementTextSlicesRecursive_(el.getChild(i), out);
+      collectElementTextSlicesRecursive_(el.getChild(i), out, stats);
     }
   }
 }
 
 /**
  * Extracts target paragraphs and text slices from current selection (if any)
- * or falls back to the entire active tab body.
+ * or falls back to the entire active tab body. Tracks unsupported blocks (e.g. Docs Code Blocks).
  */
 function getDoctorTargets_(doc) {
   const selection = doc.getSelection();
   const hasSelection = Boolean(selection && selection.getRangeElements().length > 0);
+  const stats = { skippedUnsupported: 0 };
 
   if (!hasSelection) {
     const body = getActiveTabBody_(doc);
     const blocks = [];
-    collectContainerParagraphsRecursive_(body, blocks);
+    collectContainerParagraphsRecursive_(body, blocks, stats);
     const paragraphEntries = blocks.map((b) => ({
       blockEl: b,
       blockKey: getElementPathKey_(b),
@@ -1498,13 +1709,11 @@ function getDoctorTargets_(doc) {
     }));
     const textSlices = [];
     blocks.forEach((b) => collectBlockTextSlices_(b, textSlices));
-    textSlices.forEach((s) => {
-      s.blockKey = getElementPathKey_(s.blockEl);
-    });
     return {
       scope: 'body',
       paragraphEntries: paragraphEntries,
-      textSlices: textSlices
+      textSlices: textSlices,
+      skippedUnsupported: stats.skippedUnsupported
     };
   }
 
@@ -1555,6 +1764,7 @@ function getDoctorTargets_(doc) {
   }
 
   function addBlocksFromElement(el) {
+    if (!el || isUnsupportedElement_(el)) return;
     const t = el.getType();
     if (t === DocumentApp.ElementType.PARAGRAPH || t === DocumentApp.ElementType.LIST_ITEM) {
       addParagraphEntry(el, false, null, null);
@@ -1570,6 +1780,10 @@ function getDoctorTargets_(doc) {
 
   rangeElements.forEach((re) => {
     const el = re.getElement();
+    if (isUnsupportedElement_(el)) {
+      stats.skippedUnsupported++;
+      return;
+    }
     const t = el.getType();
 
     if (t === DocumentApp.ElementType.TEXT) {
@@ -1592,7 +1806,7 @@ function getDoctorTargets_(doc) {
       for (let i = s; i <= e; i++) {
         const child = el.getChild(i);
         const childSlices = [];
-        collectElementTextSlicesRecursive_(child, childSlices);
+        collectElementTextSlicesRecursive_(child, childSlices, stats);
         childSlices.forEach((cs) => addTextSlice(cs.textEl, cs.blockEl, cs.sliceStart, cs.sliceEnd, cs.isPartial));
         addBlocksFromElement(child);
       }
@@ -1601,7 +1815,7 @@ function getDoctorTargets_(doc) {
       }
     } else {
       const childSlices = [];
-      collectElementTextSlicesRecursive_(el, childSlices);
+      collectElementTextSlicesRecursive_(el, childSlices, stats);
       childSlices.forEach((cs) => addTextSlice(cs.textEl, cs.blockEl, cs.sliceStart, cs.sliceEnd, cs.isPartial));
       addBlocksFromElement(el);
     }
@@ -1610,12 +1824,19 @@ function getDoctorTargets_(doc) {
   return {
     scope: 'selection',
     paragraphEntries: paragraphEntries,
-    textSlices: textSlices
+    textSlices: textSlices,
+    skippedUnsupported: stats.skippedUnsupported
   };
 }
 
+function pruneRemovedBlocks_(targets, removedKeys) {
+  if (!removedKeys || Object.keys(removedKeys).length === 0) return;
+  targets.paragraphEntries = targets.paragraphEntries.filter((e) => !removedKeys[e.blockKey]);
+  targets.textSlices = targets.textSlices.filter((s) => !removedKeys[s.blockKey]);
+}
+
 function isTrulyEmptyParagraph_(el) {
-  if (!el || el.getType() !== DocumentApp.ElementType.PARAGRAPH) return false;
+  if (!el || isUnsupportedElement_(el) || el.getType() !== DocumentApp.ElementType.PARAGRAPH) return false;
   const numChildren = el.getNumChildren();
   for (let i = 0; i < numChildren; i++) {
     if (el.getChild(i).getType() !== DocumentApp.ElementType.TEXT) {
@@ -1633,7 +1854,7 @@ function safeRemoveParagraph_(p) {
   const idx = parent.getChildIndex(p);
   if (idx === parent.getNumChildren() - 1) {
     const prev = idx > 0 ? parent.getChild(idx - 1) : null;
-    if (!prev || prev.getType() !== DocumentApp.ElementType.PARAGRAPH) return false;
+    if (!prev || isUnsupportedElement_(prev) || prev.getType() !== DocumentApp.ElementType.PARAGRAPH) return false;
   }
   try {
     parent.removeChild(p);
@@ -1658,43 +1879,60 @@ function deleteMaskRanges_(textEl, delMask, sliceStart, sliceEnd) {
   return runs;
 }
 
-function buildUrlProtectedMask_(textEl, rawText) {
+function buildUrlProtectedMask_(textEl, rawText, protectAllLinks) {
   const len = rawText.length;
   const mask = new Array(len);
-  const urlRe = /https?:\/\/[^\s<>]+/g;
+  const urlRe = /https?:\/\/[^\s<>)\]]+/g;
   let m;
   while ((m = urlRe.exec(rawText)) !== null) {
     for (let i = m.index; i < m.index + m[0].length && i < len; i++) {
       mask[i] = true;
     }
   }
-  const indices = textEl.getTextAttributeIndices();
-  for (let i = 0; i < indices.length; i++) {
-    const start = indices[i];
-    if (textEl.getLinkUrl(start)) {
-      const end = i + 1 < indices.length ? indices[i + 1] - 1 : len - 1;
-      for (let j = start; j <= end && j < len; j++) {
-        mask[j] = true;
+  if (protectAllLinks !== false) {
+    const indices = textEl.getTextAttributeIndices();
+    for (let i = 0; i < indices.length; i++) {
+      const start = indices[i];
+      if (textEl.getLinkUrl(start)) {
+        const end = i + 1 < indices.length ? indices[i + 1] - 1 : len - 1;
+        for (let j = start; j <= end && j < len; j++) {
+          mask[j] = true;
+        }
       }
     }
   }
   return mask;
 }
 
-function applySingleCharReplacementsRightToLeft_(textEl, patches) {
+/**
+ * Applies text patches right-to-left while preserving character attributes and links.
+ * Supports:
+ *   - Replacement: p.end >= p.start && p.replacement.length > 0
+ *   - Deletion:    p.end >= p.start && !p.replacement
+ *   - Insertion:   p.end < p.start  && p.replacement.length > 0
+ */
+function applyTextPatchesRightToLeft_(textEl, patches) {
   if (!patches || patches.length === 0) return 0;
-  patches.sort((a, b) => b.start - a.start);
+  patches.sort((a, b) => (b.start !== a.start ? b.start - a.start : b.end - a.end));
   let count = 0;
   for (let k = 0; k < patches.length; k++) {
     const p = patches[k];
-    const attrs = textEl.getAttributes(p.start) || {};
-    const linkUrl = textEl.getLinkUrl(p.start);
-    textEl.deleteText(p.start, p.end);
-    textEl.insertText(p.start, p.replacement);
-    const newEnd = p.start + p.replacement.length - 1;
-    if (newEnd >= p.start) {
+    const textLen = textEl.getText().length;
+    const isDeleteOrReplace = p.end >= p.start;
+    const attrPos = textLen > 0
+      ? Math.max(0, Math.min(textLen - 1, isDeleteOrReplace ? p.start : Math.max(0, p.start - 1)))
+      : 0;
+    const attrs = textLen > 0 ? (textEl.getAttributes(attrPos) || {}) : {};
+    const linkUrl = textLen > 0 ? textEl.getLinkUrl(attrPos) : null;
+
+    if (isDeleteOrReplace) {
+      textEl.deleteText(p.start, p.end);
+    }
+    if (p.replacement && p.replacement.length > 0) {
+      textEl.insertText(p.start, p.replacement);
+      const newEnd = p.start + p.replacement.length - 1;
       textEl.setAttributes(p.start, newEnd, attrs);
-      if (linkUrl) {
+      if (linkUrl && !p.clearLink) {
         textEl.setLinkUrl(p.start, newEnd, linkUrl);
       }
     }
@@ -1707,7 +1945,6 @@ function runEmptyLinesOp_(targets, keepMaxConsecutive) {
   let fixes = 0;
 
   if (keepMaxConsecutive === 0) {
-    // Also collapse consecutive soft breaks (\r\r / \u000b\u000b / \n\n -> single break)
     targets.textSlices.forEach((slice) => {
       const raw = slice.textEl.getText();
       if (!raw) return;
@@ -1718,7 +1955,6 @@ function runEmptyLinesOp_(targets, keepMaxConsecutive) {
       let i = slice.sliceStart;
       while (i <= end) {
         if (/[\r\n\u000b]/.test(raw[i])) {
-          // Skip one CRLF pair or single break char, delete consecutive breaks after it
           if (raw[i] === '\r' && i + 1 <= end && raw[i + 1] === '\n') {
             i += 2;
           } else {
@@ -1734,14 +1970,12 @@ function runEmptyLinesOp_(targets, keepMaxConsecutive) {
       }
       const deletedRuns = deleteMaskRanges_(slice.textEl, delMask, slice.sliceStart, end);
       if (deletedRuns > 0) {
-        const delta = slice.textEl.getText().length - raw.length;
-        slice.sliceEnd += delta;
+        slice.sliceEnd += slice.textEl.getText().length - raw.length;
         fixes += deletedRuns;
       }
     });
   }
 
-  // Group contiguous empty paragraphs inside the same parent container
   const toDelete = [];
   let run = [];
   let runParent = null;
@@ -1773,39 +2007,42 @@ function runEmptyLinesOp_(targets, keepMaxConsecutive) {
     const parentKey = getElementPathKey_(parent);
     const pIdx = parent ? parent.getChildIndex(p) : -1;
     if (parent && parentKey === runParent && pIdx === lastParentIdx + 1) {
-      run.push(p);
+      run.push(entry);
       lastParentIdx = pIdx;
     } else {
       flushRun();
       runParent = parentKey;
       lastParentIdx = pIdx;
-      run.push(p);
+      run.push(entry);
     }
   });
   flushRun();
 
-  // Delete in reverse document order so parent indices stay valid
+  const removedKeys = {};
   for (let i = toDelete.length - 1; i >= 0; i--) {
-    const emptyP = toDelete[i];
-    if (safeRemoveParagraph_(emptyP)) {
+    const entry = toDelete[i];
+    if (safeRemoveParagraph_(entry.blockEl)) {
+      removedKeys[entry.blockKey] = true;
       fixes++;
-    } else if (emptyP.asParagraph().getText().length > 0) {
-      emptyP.asParagraph().editAsText().setText('');
+    } else if (entry.blockEl.asParagraph().getText().length > 0) {
+      entry.blockEl.asParagraph().editAsText().setText('');
       fixes++;
     }
   }
+  pruneRemovedBlocks_(targets, removedKeys);
 
   return fixes;
 }
 
 function runCleanSpacesOnSlice_(slice) {
   const textEl = slice.textEl;
-  const raw = textEl.getText();
+  let raw = textEl.getText();
   if (!raw) return 0;
   const s = slice.sliceStart;
-  const e = Math.min(slice.sliceEnd, raw.length - 1);
+  let e = Math.min(slice.sliceEnd, raw.length - 1);
   if (s > e) return 0;
 
+  let totalFixes = 0;
   const delMask = {};
   const isBreak = (ch) => ch === '\r' || ch === '\n' || ch === '\u000b';
   const isHSpace = (ch) => ch === ' ' || ch === '\t' || ch === '\u00A0';
@@ -1878,75 +2115,139 @@ function runCleanSpacesOnSlice_(slice) {
   if (deletedRuns > 0) {
     const newLen = textEl.getText().length;
     slice.sliceEnd += newLen - raw.length;
+    totalFixes += deletedRuns;
   }
-  return deletedRuns;
+
+  // 5. Missing space after punctuation (, ; : ! ?) followed directly by a letter (e.g. "отступы,а")
+  raw = textEl.getText();
+  e = Math.min(slice.sliceEnd, raw.length - 1);
+  if (s <= e) {
+    const protectedMask = buildUrlProtectedMask_(textEl, raw, false);
+    const inserts = [];
+    for (let i = s; i < e; i++) {
+      if (protectedMask[i] || protectedMask[i + 1]) continue;
+      if ((raw[i] === ',' || raw[i] === ';' || raw[i] === ':' || raw[i] === '!' || raw[i] === '?') &&
+          /[a-zA-Zа-яА-ЯёЁ]/.test(raw[i + 1])) {
+        inserts.push({ start: i + 1, end: i, replacement: ' ' });
+      }
+    }
+    if (inserts.length > 0) {
+      const inserted = applyTextPatchesRightToLeft_(textEl, inserts);
+      slice.sliceEnd += textEl.getText().length - raw.length;
+      totalFixes += inserted;
+    }
+  }
+
+  return totalFixes;
 }
 
 function runTypographyOnSlice_(slice, uiIsRu) {
   const textEl = slice.textEl;
-  const raw = textEl.getText();
+  let raw = textEl.getText();
   if (!raw) return 0;
   const s = slice.sliceStart;
-  const e = Math.min(slice.sliceEnd, raw.length - 1);
+  let e = Math.min(slice.sliceEnd, raw.length - 1);
   if (s > e) return 0;
 
-  const protectedMask = buildUrlProtectedMask_(textEl, raw);
+  let totalFixes = 0;
+
+  // Pass 1: Glue spaced Russian hyphenated particles ("Где - то" -> "Где-то", "всё - таки" -> "всё-таки", "кое - где" -> "кое-где")
+  const particleProtected = buildUrlProtectedMask_(textEl, raw, true);
+  const particlePatches = [];
+  const postParticleRe = /([а-яА-ЯёЁ])([ \t\u00A0]+-[ \t\u00A0]+)(то|либо|нибудь|таки|ка)(?=$|[^а-яА-ЯёЁ])/gi;
+  let pm;
+  while ((pm = postParticleRe.exec(raw)) !== null) {
+    const gapStart = pm.index + pm[1].length;
+    const gapEnd = gapStart + pm[2].length - 1;
+    if (gapStart < s || gapEnd > e || particleProtected[gapStart]) continue;
+    particlePatches.push({ start: gapStart, end: gapEnd, replacement: '-' });
+  }
+  const koeRe = /(^|[^а-яА-ЯёЁ])(кое)([ \t\u00A0]+-[ \t\u00A0]+)(?=[а-яА-ЯёЁ])/gi;
+  let km;
+  while ((km = koeRe.exec(raw)) !== null) {
+    const gapStart = km.index + km[1].length + km[2].length;
+    const gapEnd = gapStart + km[3].length - 1;
+    if (gapStart < s || gapEnd > e || particleProtected[gapStart]) continue;
+    particlePatches.push({ start: gapStart, end: gapEnd, replacement: '-' });
+  }
+  if (particlePatches.length > 0) {
+    const appliedP = applyTextPatchesRightToLeft_(textEl, particlePatches);
+    slice.sliceEnd += textEl.getText().length - raw.length;
+    totalFixes += appliedP;
+    raw = textEl.getText();
+    e = Math.min(slice.sliceEnd, raw.length - 1);
+    if (s > e) return totalFixes;
+  }
+
+  // Pass 2: Smart nested quotes, em-dashes, ellipses, and № spacing
+  const protectedMask = buildUrlProtectedMask_(textEl, raw, true);
   const patches = [];
   const isBreak = (ch) => ch === '\r' || ch === '\n' || ch === '\u000b';
-  const useGuillemets = uiIsRu || /[а-яА-ЯёЁ]/.test(raw);
-  const openQuote = useGuillemets ? '«' : '“';
-  const closeQuote = useGuillemets ? '»' : '”';
+  const hasParaCyr = /[а-яА-ЯёЁ]/.test(raw);
 
-  // 1. Replace straight double quotes line-by-line
+  // 2a. Straight double quotes line-by-line with nesting depth
   let pos = 0;
   while (pos < raw.length) {
     let lineEnd = pos;
     while (lineEnd < raw.length && !isBreak(raw[lineEnd])) lineEnd++;
 
+    const lineStr = raw.slice(pos, lineEnd);
+    const hasLineCyr = /[а-яА-ЯёЁ]/.test(lineStr);
+    const hasLineLat = /[a-zA-Z]/.test(lineStr);
+    const useGuillemets = hasLineCyr ? true : (hasLineLat ? false : hasParaCyr);
+    const outerOpen = useGuillemets ? '«' : '“';
+    const outerClose = useGuillemets ? '»' : '”';
+    const innerOpen = useGuillemets ? '„' : '‘';
+    const innerClose = useGuillemets ? '“' : '’';
+
     const scanStart = Math.max(pos, s);
     const scanEnd = Math.min(lineEnd - 1, e);
     if (scanStart <= scanEnd) {
-      let inQuote = false;
+      let depth = 0;
       for (let i = pos; i <= scanEnd; i++) {
         if (raw[i] !== '"' || protectedMask[i]) continue;
         const prev = i > pos ? raw[i - 1] : '';
         const next = i + 1 < lineEnd ? raw[i + 1] : '';
 
-        // Skip inch marks like 15" when not closing an active quote
+        // Skip inch marks like 15" when not inside quotes
         const looksLikeInch =
-          !inQuote &&
+          depth === 0 &&
           /[0-9]/.test(prev) &&
           (next === '' || /[\s.,;:!?)\]}—–\-]/.test(next));
         if (looksLikeInch) continue;
 
-        let kind = null;
-        const openBefore = prev === '' || /[\s(\[{«„—–\-/]/.test(prev);
-        const openAfter = next !== '' && !/[\s)\]}.,;:!?»“”]/.test(next);
-        const closeBefore = prev !== '' && !/[\s(\[{«„]/.test(prev);
-        const closeAfter = next === '' || /[\s.,;:!?)\]}»“”—–\-]/.test(next);
+        const openBefore = prev === '' || /[\s(\[{«„“"'—–\-/]/.test(prev);
+        const openAfter = next !== '' && !/[\s)\]}.,;:!?»“”'—–\-]/.test(next);
+        const closeBefore = prev !== '' && !/[\s(\[{«„—–\-/]/.test(prev);
+        const closeAfter = next === '' || /[\s.,;:!?)\]}»“”"'—–\-]/.test(next);
 
+        let kind;
         if (openBefore && openAfter) {
           kind = 'open';
         } else if (closeBefore && closeAfter) {
           kind = 'close';
         } else {
-          kind = inQuote ? 'close' : 'open';
+          kind = depth > 0 ? 'close' : 'open';
         }
 
-        inQuote = kind === 'open';
+        let repl;
+        if (kind === 'open') {
+          depth++;
+          repl = depth >= 2 ? innerOpen : outerOpen;
+        } else {
+          repl = depth >= 2 ? innerClose : outerClose;
+          depth = Math.max(0, depth - 1);
+        }
+
         if (i >= scanStart) {
-          patches.push({
-            start: i,
-            end: i,
-            replacement: kind === 'open' ? openQuote : closeQuote
-          });
+          patches.push({ start: i, end: i, replacement: repl });
         }
       }
     }
     pos = lineEnd + 1;
   }
 
-  // 2. Spaced hyphens / en-dashes (" - ", " -- ", " – ") -> em-dash "—"
+  // 2b. Spaced hyphens / en-dashes (" - ", " -- ", " – ") -> em-dash "—"
   const spacedDashRe = /([ \t\u00A0])([-–]{1,2})(?=[ \t\u00A0])/g;
   let dm;
   while ((dm = spacedDashRe.exec(raw)) !== null) {
@@ -1962,7 +2263,7 @@ function runTypographyOnSlice_(slice, uiIsRu) {
     }
   }
 
-  // 3. Double/triple hyphens between words ("слово--слово") -> em-dash "—"
+  // 2c. Double/triple hyphens between words ("слово--слово") -> em-dash "—"
   const tightDashRe = /([^\s\r\n\u000b-])(-{2,3})(?=[^\s\r\n\u000b-])/g;
   let tm;
   while ((tm = tightDashRe.exec(raw)) !== null) {
@@ -1978,7 +2279,28 @@ function runTypographyOnSlice_(slice, uiIsRu) {
     }
   }
 
-  // Deduplicate by start offset just in case
+  // 2d. Three dots "..." -> ellipsis "…"
+  const ellRe = /\.{3}/g;
+  let em;
+  while ((em = ellRe.exec(raw)) !== null) {
+    const st = em.index;
+    const en = st + 2;
+    if (st < s || en > e) continue;
+    if ((st > 0 && raw[st - 1] === '.') || (en + 1 < raw.length && raw[en + 1] === '.')) continue;
+    if (protectedMask[st] || protectedMask[en]) continue;
+    patches.push({ start: st, end: en, replacement: '…' });
+  }
+
+  // 2e. Number sign glued to digit ("№4" -> "№ 4" with non-breaking space)
+  const numRe = /№(?=\d)/g;
+  let nm;
+  while ((nm = numRe.exec(raw)) !== null) {
+    const idx = nm.index;
+    if (idx < s || idx > e || protectedMask[idx]) continue;
+    patches.push({ start: idx, end: idx, replacement: '№\u00A0' });
+  }
+
+  // Deduplicate overlapping patches
   const uniquePatches = [];
   const used = {};
   patches.forEach((p) => {
@@ -1989,26 +2311,1547 @@ function runTypographyOnSlice_(slice, uiIsRu) {
     uniquePatches.push(p);
   });
 
-  const applied = applySingleCharReplacementsRightToLeft_(textEl, uniquePatches);
+  const applied = applyTextPatchesRightToLeft_(textEl, uniquePatches);
   if (applied > 0) {
     slice.sliceEnd += textEl.getText().length - raw.length;
+    totalFixes += applied;
   }
-  return applied;
+  return totalFixes;
+}
+
+function parseMdTableRow_(raw) {
+  const trimmed = String(raw || '').trim();
+  if (!trimmed || trimmed.indexOf('|') === -1) return null;
+  const pipeCount = (trimmed.match(/\|/g) || []).length;
+  if (!trimmed.startsWith('|') && pipeCount < 2) return null;
+  const inner = trimmed.replace(/^\|/, '').replace(/\|$/, '');
+  const cells = inner.split('|').map((c) => c.trim());
+  return cells.length >= 2 ? cells : null;
+}
+
+function isMdTableSeparator_(raw) {
+  const trimmed = String(raw || '').trim();
+  if (!trimmed || trimmed.indexOf('-') === -1 || trimmed.indexOf('|') === -1) return false;
+  return /^\|?[ \t\u00A0]*:?-{2,}:?[ \t\u00A0]*(?:\|[ \t\u00A0]*:?-{2,}:?[ \t\u00A0]*)+\|?$/.test(trimmed);
+}
+
+function splitMarkdownSoftBreaks_(targets) {
+  const mdBreakRe = /[\r\n\u000b][ \t\u00A0]*(?:#{1,6}[ \t\u00A0]|#{2,6}[^\s#]|>[ \t\u00A0]|[-*+][ \t\u00A0]|`{3,}|~{3,}|-{3,}[ \t\u00A0]*(?:[\r\n\u000b]|$)|\|)/;
+  let splitCount = 0;
+  const insertedBlocks = [];
+
+  for (let idx = targets.paragraphEntries.length - 1; idx >= 0; idx--) {
+    const entry = targets.paragraphEntries[idx];
+    const block = entry.blockEl;
+    if (!block || isUnsupportedElement_(block) || block.getType() !== DocumentApp.ElementType.PARAGRAPH) continue;
+    const parent = block.getParent();
+    if (!parent || typeof parent.getChildIndex !== 'function') continue;
+
+    const textEl = block.editAsText();
+    const raw = textEl.getText();
+    if (!raw || !mdBreakRe.test(raw)) continue;
+
+    const breaks = [];
+    for (let i = 0; i < raw.length; i++) {
+      const ch = raw[i];
+      if (ch === '\r' && i + 1 < raw.length && raw[i + 1] === '\n') {
+        breaks.push({ pos: i, len: 2 });
+        i++;
+      } else if (ch === '\r' || ch === '\n' || ch === '\u000b') {
+        breaks.push({ pos: i, len: 1 });
+      }
+    }
+    if (breaks.length === 0) continue;
+
+    const chunks = [];
+    let cursor = 0;
+    breaks.forEach((br) => {
+      chunks.push({ start: cursor, end: br.pos - 1 });
+      cursor = br.pos + br.len;
+    });
+    chunks.push({ start: cursor, end: raw.length - 1 });
+
+    const baseIdx = parent.getChildIndex(block);
+    for (let k = 1; k < chunks.length; k++) {
+      const ch = chunks[k];
+      const inserted = parent.insertParagraph(baseIdx + k, block.asParagraph().copy());
+      for (let c = inserted.getNumChildren() - 1; c >= 0; c--) {
+        if (inserted.getChild(c).getType() !== DocumentApp.ElementType.TEXT) {
+          inserted.removeChild(inserted.getChild(c));
+        }
+      }
+      const cloneText = inserted.editAsText();
+      const cloneLen = cloneText.getText().length;
+      if (ch.start > ch.end) {
+        cloneText.setText('');
+      } else {
+        if (ch.end + 1 < cloneLen) cloneText.deleteText(ch.end + 1, cloneLen - 1);
+        if (ch.start > 0) cloneText.deleteText(0, ch.start - 1);
+      }
+      insertedBlocks.push(inserted);
+    }
+
+    const first = chunks[0];
+    if (first.start > first.end) {
+      textEl.setText('');
+    } else if (first.end + 1 < raw.length) {
+      textEl.deleteText(first.end + 1, raw.length - 1);
+    }
+    splitCount += breaks.length;
+  }
+
+  return { splitCount: splitCount, insertedBlocks: insertedBlocks };
+}
+
+function cleanTextElementStyle_(textEl, sliceStart, sliceEnd) {
+  const raw = textEl.getText();
+  if (!raw) return 0;
+  const s = Math.max(0, sliceStart != null ? sliceStart : 0);
+  const e = Math.min(raw.length - 1, sliceEnd != null ? sliceEnd : raw.length - 1);
+  if (s > e) return 0;
+
+  let fixes = 0;
+  const indices = textEl.getTextAttributeIndices();
+  const segments = [];
+  let hadBgOrFont = false;
+
+  for (let i = 0; i < indices.length; i++) {
+    const runStart = indices[i];
+    const runEnd = i + 1 < indices.length ? indices[i + 1] - 1 : raw.length - 1;
+    const segStart = Math.max(runStart, s);
+    const segEnd = Math.min(runEnd, e);
+    if (segStart <= segEnd) {
+      if (textEl.getBackgroundColor(segStart) !== null || textEl.getFontFamily(segStart) !== null) {
+        hadBgOrFont = true;
+      }
+      segments.push({ start: segStart, end: segEnd });
+    }
+  }
+
+  // Безусловно снимаем текстовую заливку и чужие шрифты (включая пробелы и ссылки)
+  textEl.setBackgroundColor(s, e, null);
+  textEl.setFontFamily(s, e, null);
+  if (hadBgOrFont) fixes++;
+
+  segments.forEach((seg) => {
+    const linkUrl = textEl.getLinkUrl(seg.start);
+    const curColor = (textEl.getForegroundColor(seg.start) || '').toLowerCase();
+
+    if (linkUrl) {
+      // Ссылки из тёмной темы часто приходят белыми/серыми — возвращаем читаемый синий Docs
+      if (curColor !== '#1155cc') {
+        textEl.setForegroundColor(seg.start, seg.end, '#1155cc');
+        fixes++;
+      }
+    } else if (curColor !== '#000000') {
+      // Принудительно ставим чёрный для любого не-ссылочного текста (белый, серый, цветной и унаследованный null)
+      textEl.setForegroundColor(seg.start, seg.end, '#000000');
+      fixes++;
+    }
+  });
+
+  return fixes;
+}
+
+function canRebuildBlockCleanly_(block, bookmarkedKeys, isPartial) {
+  if (isPartial) return false;
+  if (!block || isUnsupportedElement_(block)) return false;
+  const bType = block.getType();
+  if (bType !== DocumentApp.ElementType.PARAGRAPH && bType !== DocumentApp.ElementType.LIST_ITEM) {
+    return false;
+  }
+  if (bType === DocumentApp.ElementType.PARAGRAPH && block.asParagraph().getHeading() !== DocumentApp.ParagraphHeading.NORMAL) {
+    return false;
+  }
+  if (typeof block.getPositionedImages === 'function') {
+    try {
+      if (block.getPositionedImages().length > 0) return false;
+    } catch (_) {
+      return false;
+    }
+  }
+  if (bookmarkedKeys && bookmarkedKeys[getElementPathKey_(block)]) {
+    return false;
+  }
+  const parent = block.getParent();
+  if (!parent) return false;
+  const pType = parent.getType();
+  if (pType !== DocumentApp.ElementType.BODY_SECTION && pType !== DocumentApp.ElementType.TABLE_CELL) {
+    return false;
+  }
+  const n = block.getNumChildren();
+  for (let i = 0; i < n; i++) {
+    const ch = block.getChild(i);
+    if (isUnsupportedElement_(ch)) return false;
+    const ct = ch.getType();
+    if (
+      ct !== DocumentApp.ElementType.TEXT &&
+      ct !== DocumentApp.ElementType.INLINE_IMAGE &&
+      ct !== DocumentApp.ElementType.HORIZONTAL_RULE &&
+      ct !== DocumentApp.ElementType.PAGE_BREAK
+    ) {
+      return false;
+    }
+  }
+  return true;
 }
 
 /**
- * Quick Clean:
- *   1. Collapses multiple consecutive empty paragraphs into a single one.
- *   2. Removes double/leading/trailing spaces and hanging spaces before punctuation.
- *   3. Converts straight quotes to typographic quotes and spaced hyphens to em-dashes.
+ * Пересобирает абзац/пункт списка с нуля, чтобы гарантированно снять скрытую
+ * Paragraph Shading (заливку контейнера с тёмной темы сайтов) и чужие рамки,
+ * полностью сохраняя B/I/U/S, ссылки и встроенные картинки.
+ * Заголовки, блоки с закладками, плавающими картинками и частичные выделения не пересоздаются.
  */
-function doctorQuickClean(lang) {
+function rebuildCleanBlock_(block, listIdMap, isPartial, sliceStart, sliceEnd, bookmarkedKeys) {
+  if (!canRebuildBlockCleanly_(block, bookmarkedKeys, isPartial)) return null;
+
+  const parent = block.getParent();
+  const idx = parent.getChildIndex(block);
+  const bType = block.getType();
+  const isList = bType === DocumentApp.ElementType.LIST_ITEM;
+
+  let newBlock = null;
+  try {
+    if (isList) {
+      const li = block.asListItem();
+      const oldListId = typeof li.getListId === 'function' ? li.getListId() : null;
+      const glyphType = typeof li.getGlyphType === 'function' ? li.getGlyphType() : null;
+      const nest = typeof li.getNestingLevel === 'function' ? li.getNestingLevel() : null;
+      const align = li.getAlignment();
+      const lineSpacing = li.getLineSpacing();
+
+      newBlock = parent.insertListItem(idx, '');
+      if (oldListId) {
+        if (listIdMap[oldListId]) {
+          try { newBlock.setListId(listIdMap[oldListId]); } catch (_) {}
+        } else {
+          listIdMap[oldListId] = newBlock;
+        }
+      }
+      if (glyphType) try { newBlock.setGlyphType(glyphType); } catch (_) {}
+      if (nest !== null) try { newBlock.setNestingLevel(nest); } catch (_) {}
+      if (align) newBlock.setAlignment(align);
+      if (lineSpacing) newBlock.setLineSpacing(lineSpacing);
+    } else {
+      const p = block.asParagraph();
+      const heading = p.getHeading();
+      const align = p.getAlignment();
+      const lineSpacing = p.getLineSpacing();
+      const indentFirst = p.getIndentFirstLine();
+      const indentStart = p.getIndentStart();
+      const spacingBefore = p.getSpacingBefore();
+      const spacingAfter = p.getSpacingAfter();
+
+      newBlock = parent.insertParagraph(idx, '');
+      if (heading) newBlock.setHeading(heading);
+      if (align) newBlock.setAlignment(align);
+      if (lineSpacing) newBlock.setLineSpacing(lineSpacing);
+      if (indentFirst !== null) newBlock.setIndentFirstLine(indentFirst);
+      if (indentStart !== null) newBlock.setIndentStart(indentStart);
+      if (spacingBefore !== null) newBlock.setSpacingBefore(spacingBefore);
+      if (spacingAfter !== null) newBlock.setSpacingAfter(spacingAfter);
+    }
+
+    const n = block.getNumChildren();
+    for (let c = 0; c < n; c++) {
+      const ch = block.getChild(c);
+      const ct = ch.getType();
+      if (ct === DocumentApp.ElementType.TEXT) {
+        const txt = ch.asText();
+        if (txt.getText().length > 0) {
+          newBlock.appendText(txt.copy());
+        }
+      } else if (ct === DocumentApp.ElementType.INLINE_IMAGE) {
+        const img = ch.asInlineImage();
+        const w = img.getWidth();
+        const h = img.getHeight();
+        const linkUrl = img.getLinkUrl();
+        const altTitle = img.getAltTitle();
+        const altDesc = img.getAltDescription();
+        let newImg;
+        try {
+          newImg = newBlock.appendInlineImage(img.copy());
+        } catch (_) {
+          newImg = newBlock.appendInlineImage(img.getBlob());
+        }
+        if (w) newImg.setWidth(w);
+        if (h) newImg.setHeight(h);
+        if (linkUrl) newImg.setLinkUrl(linkUrl);
+        if (altTitle) newImg.setAltTitle(altTitle);
+        if (altDesc) newImg.setAltDescription(altDesc);
+      } else if (ct === DocumentApp.ElementType.HORIZONTAL_RULE) {
+        newBlock.appendHorizontalRule();
+      } else if (ct === DocumentApp.ElementType.PAGE_BREAK) {
+        newBlock.appendPageBreak();
+      }
+    }
+
+    // Очищаем текст уже в свежем блоке
+    if (isPartial && sliceStart !== null && sliceEnd !== null) {
+      cleanTextElementStyle_(newBlock.editAsText(), sliceStart, sliceEnd);
+    } else {
+      const newCount = newBlock.getNumChildren();
+      for (let c = 0; c < newCount; c++) {
+        const nch = newBlock.getChild(c);
+        if (nch.getType() === DocumentApp.ElementType.TEXT) {
+          cleanTextElementStyle_(nch.asText(), 0, nch.asText().getText().length - 1);
+        }
+      }
+    }
+
+    // Удаляем старый блок со скрытой заливкой
+    try {
+      parent.removeChild(block);
+    } catch (_) {
+      parent.appendParagraph('');
+      parent.removeChild(block);
+    }
+
+    return newBlock;
+  } catch (err) {
+    // Безопасный откат при любой ошибке, чтобы не задублировать абзац
+    if (newBlock) {
+      try { parent.removeChild(newBlock); } catch (_) {}
+    }
+    return null;
+  }
+}
+
+function runResetStyleOnTargets_(targets, doc) {
+  let fixes = 0;
+  let structureChanged = false;
+
+  // 1. Снимаем фон с ячеек таблиц (часто прилетает из веб-карточек DTF / X)
+  if (targets.scope === 'body' && doc) {
+    fixes += clearTableCellsBackgroundRecursive_(getActiveTabBody_(doc));
+  } else {
+    const seenCells = {};
+    targets.paragraphEntries.forEach((entry) => {
+      let cur = entry.blockEl ? entry.blockEl.getParent() : null;
+      while (cur) {
+        if (cur.getType() === DocumentApp.ElementType.TABLE_CELL) {
+          const cellKey = getElementPathKey_(cur);
+          if (!seenCells[cellKey]) {
+            seenCells[cellKey] = true;
+            const cell = cur.asTableCell();
+            if (cell.getBackgroundColor() !== null) {
+              cell.setBackgroundColor(null);
+              fixes++;
+            }
+          }
+          break;
+        }
+        if (cur.getType() === DocumentApp.ElementType.BODY_SECTION) break;
+        cur = cur.getParent();
+      }
+    });
+  }
+
+  // 2. Пересобирает обычные абзацы и списки без закладок/плавающих картинок (убивает Paragraph Shading и рамки)
+  const bookmarkedKeys = {};
+  if (doc && typeof doc.getBookmarks === 'function') {
+    try {
+      doc.getBookmarks().forEach((bm) => {
+        const pos = bm.getPosition();
+        if (!pos) return;
+        const blk = getDoctorBlockContainer_(pos.getElement());
+        if (blk) bookmarkedKeys[getElementPathKey_(blk)] = true;
+      });
+    } catch (_) {}
+  }
+
+  const listIdMap = {};
+  const rebuiltAny = [];
+
+  targets.paragraphEntries.forEach((entry) => {
+    const block = entry.blockEl;
+    if (!block || isUnsupportedElement_(block)) return;
+
+    const newBlock = rebuildCleanBlock_(block, listIdMap, entry.isPartial, entry.sliceStart, entry.sliceEnd, bookmarkedKeys);
+    if (newBlock) {
+      entry.blockEl = newBlock;
+      entry.blockKey = getElementPathKey_(newBlock);
+      rebuiltAny.push(entry);
+      structureChanged = true;
+      fixes++;
+    } else {
+      // Фолбэк для блоков со сносками/рисунками: чистим атрибуты на месте
+      if (!entry.isPartial) {
+        const pAttrs = block.getAttributes();
+        if (pAttrs[DocumentApp.Attribute.BACKGROUND_COLOR] !== null || pAttrs[DocumentApp.Attribute.FOREGROUND_COLOR] !== null) {
+          const patch = {};
+          patch[DocumentApp.Attribute.BACKGROUND_COLOR] = null;
+          patch[DocumentApp.Attribute.FOREGROUND_COLOR] = null;
+          block.setAttributes(patch);
+          fixes++;
+        }
+      }
+      const n = block.getNumChildren();
+      for (let c = 0; c < n; c++) {
+        const ch = block.getChild(c);
+        if (ch.getType() === DocumentApp.ElementType.TEXT) {
+          const txt = ch.asText();
+          const s = entry.isPartial && entry.sliceStart !== null ? entry.sliceStart : 0;
+          const e = entry.isPartial && entry.sliceEnd !== null ? entry.sliceEnd : txt.getText().length - 1;
+          fixes += cleanTextElementStyle_(txt, s, e);
+        }
+      }
+    }
+  });
+
+  // 3. Обновляем textSlices, чтобы следующие шаги в doctorQuickClean работали со свежими блоками
+  if (rebuiltAny.length > 0) {
+    const freshSlices = [];
+    targets.paragraphEntries.forEach((entry) => {
+      const b = entry.blockEl;
+      if (!b || isUnsupportedElement_(b)) return;
+      if (entry.isPartial && entry.sliceStart !== null && entry.sliceEnd !== null) {
+        const txt = b.editAsText();
+        const len = txt.getText().length;
+        if (len > 0) {
+          freshSlices.push({
+            textEl: txt,
+            blockEl: b,
+            blockKey: entry.blockKey,
+            sliceStart: Math.max(0, entry.sliceStart),
+            sliceEnd: Math.min(len - 1, entry.sliceEnd),
+            isPartial: true
+          });
+        }
+      } else {
+        collectBlockTextSlices_(b, freshSlices);
+      }
+    });
+    targets.textSlices = freshSlices;
+  }
+
+  return { fixes: fixes, structureChanged: structureChanged };
+}
+
+function runCleanMarkdownOnTargets_(targets, doc) {
+  let fixes = 0;
+  let structureChanged = false;
+
+  // 0. Strip invisible zero-width chars (\u200B, \uFEFF) that break Markdown matching
+  targets.textSlices.forEach((slice) => {
+    const raw = slice.textEl.getText();
+    if (!raw || !/[\u200B\uFEFF]/.test(raw)) return;
+    const s = slice.sliceStart;
+    const e = Math.min(slice.sliceEnd, raw.length - 1);
+    const delMask = {};
+    for (let i = s; i <= e; i++) {
+      if (raw[i] === '\u200B' || raw[i] === '\uFEFF') delMask[i] = true;
+    }
+    const del = deleteMaskRanges_(slice.textEl, delMask, s, e);
+    if (del > 0) {
+      slice.sliceEnd += slice.textEl.getText().length - raw.length;
+      fixes += del;
+    }
+  });
+
+  // 0b. Split soft breaks inside paragraphs that contain block-level Markdown
+  const splitRes = splitMarkdownSoftBreaks_(targets);
+  if (splitRes.splitCount > 0) {
+    fixes += splitRes.splitCount;
+    structureChanged = true;
+    if (targets.scope === 'body' && doc) {
+      const fresh = getDoctorTargets_(doc);
+      targets.paragraphEntries = fresh.paragraphEntries;
+      targets.textSlices = fresh.textSlices;
+    } else {
+      splitRes.insertedBlocks.forEach((b) => {
+        const bKey = getElementPathKey_(b);
+        targets.paragraphEntries.push({ blockEl: b, blockKey: bKey, isPartial: false, sliceStart: null, sliceEnd: null });
+        collectBlockTextSlices_(b, targets.textSlices);
+      });
+      targets.textSlices.forEach((s) => {
+        const len = s.textEl.getText().length;
+        if (!s.isPartial) s.sliceEnd = len - 1;
+        else s.sliceEnd = Math.min(s.sliceEnd, len - 1);
+      });
+    }
+  }
+
+  const isSceneBreak = (str) => /^[ \t\u00A0]*(?:\*{3,}|_{3,}|\*\s+\*\s+\*)[ \t\u00A0]*$/.test(str);
+
+  // 1a. Convert Markdown pipe tables (| A | B | + | --- | --- |) into real Docs Tables
+  const tableGroups = [];
+  let ti = 0;
+  while (ti < targets.paragraphEntries.length - 1) {
+    const e1 = targets.paragraphEntries[ti];
+    const e2 = targets.paragraphEntries[ti + 1];
+    if (
+      !e1.isPartial && !e2.isPartial &&
+      e1.blockEl.getType() === DocumentApp.ElementType.PARAGRAPH &&
+      e2.blockEl.getType() === DocumentApp.ElementType.PARAGRAPH
+    ) {
+      const p1 = e1.blockEl.getParent();
+      const p2 = e2.blockEl.getParent();
+      if (
+        p1 && p2 && p1.getType() === DocumentApp.ElementType.BODY_SECTION &&
+        getElementPathKey_(p1) === getElementPathKey_(p2) &&
+        p1.getChildIndex(e2.blockEl) === p1.getChildIndex(e1.blockEl) + 1
+      ) {
+        const headCells = parseMdTableRow_(e1.blockEl.asParagraph().getText());
+        if (headCells && isMdTableSeparator_(e2.blockEl.asParagraph().getText())) {
+          const groupEntries = [e1, e2];
+          const rows = [headCells];
+          let tj = ti + 2;
+          let lastIdx = p1.getChildIndex(e2.blockEl);
+          while (tj < targets.paragraphEntries.length) {
+            const ej = targets.paragraphEntries[tj];
+            if (ej.isPartial || ej.blockEl.getType() !== DocumentApp.ElementType.PARAGRAPH) break;
+            const pj = ej.blockEl.getParent();
+            if (!pj || getElementPathKey_(pj) !== getElementPathKey_(p1) || pj.getChildIndex(ej.blockEl) !== lastIdx + 1) break;
+            const rowCells = parseMdTableRow_(ej.blockEl.asParagraph().getText());
+            if (!rowCells) break;
+            rows.push(rowCells);
+            groupEntries.push(ej);
+            lastIdx++;
+            tj++;
+          }
+          tableGroups.push({ parent: p1, entries: groupEntries, rows: rows });
+          ti = tj;
+          continue;
+        }
+      }
+    }
+    ti++;
+  }
+
+  if (tableGroups.length > 0) {
+    const removedTableKeys = {};
+    const newTables = [];
+    for (let g = tableGroups.length - 1; g >= 0; g--) {
+      const grp = tableGroups[g];
+      const maxCols = grp.rows.reduce((m, r) => Math.max(m, r.length), 0);
+      const matrix = grp.rows.map((r) => {
+        const copy = r.slice();
+        while (copy.length < maxCols) copy.push('');
+        return copy;
+      });
+      const firstIdx = grp.parent.getChildIndex(grp.entries[0].blockEl);
+      const tbl = grp.parent.insertTable(firstIdx, matrix);
+      const headerRow = tbl.getRow(0);
+      for (let c = 0; c < headerRow.getNumCells(); c++) {
+        const ct = headerRow.getCell(c).editAsText();
+        if (ct.getText().length > 0) ct.setBold(true);
+      }
+      for (let r = grp.entries.length - 1; r >= 0; r--) {
+        const rp = grp.entries[r].blockEl;
+        removedTableKeys[grp.entries[r].blockKey] = true;
+        try {
+          grp.parent.removeChild(rp);
+        } catch (e) {
+          grp.parent.appendParagraph('');
+          grp.parent.removeChild(rp);
+        }
+      }
+      newTables.push(tbl);
+      fixes++;
+      structureChanged = true;
+    }
+    pruneRemovedBlocks_(targets, removedTableKeys);
+    newTables.forEach((tbl) => collectElementTextSlicesRecursive_(tbl, targets.textSlices));
+  }
+
+  const fencesToDelete = [];
+  const hrToConvert = [];
+  const bulletsToConvert = [];
+
+  // 1b. Block-level Markdown: fences (```/~~~), HR (---), headings (###), quotes (> ), lists (*, +, -, [ ])
+  targets.paragraphEntries.forEach((entry) => {
+    const block = entry.blockEl;
+    if (!block || isUnsupportedElement_(block) || block.getType() !== DocumentApp.ElementType.PARAGRAPH) return;
+    const p = block.asParagraph();
+    const raw = p.getText();
+    if (!raw || isSceneBreak(raw)) return;
+    if (entry.isPartial && entry.sliceStart !== null && entry.sliceStart > 0) return;
+
+    if (/^[ \t\u00A0]*(?:`{3,}|~{3,})[^\r\n\u000b]*$/.test(raw)) {
+      fencesToDelete.push(entry);
+      return;
+    }
+
+    if (!entry.isPartial && /^[ \t\u00A0]*-{3,}[ \t\u00A0]*$/.test(raw)) {
+      hrToConvert.push(entry);
+      return;
+    }
+
+    // Headings: "### Title" or "##Title" (2-6 hashes without space, skips single #hashtag)
+    const headingMatch =
+      raw.match(/^([ \t\u00A0]*(#{1,6})[ \t\u00A0]+)(\S[\s\S]*)$/) ||
+      raw.match(/^([ \t\u00A0]*(#{2,6}))([^\s#][\s\S]*)$/);
+    if (headingMatch) {
+      const prefixLen = headingMatch[1].length;
+      const level = headingMatch[2].length;
+      const textEl = p.editAsText();
+
+      const closingMatch = raw.match(/([ \t\u00A0]+#+)[ \t\u00A0]*$/);
+      if (closingMatch && closingMatch.index >= prefixLen) {
+        textEl.deleteText(closingMatch.index, raw.length - 1);
+      }
+
+      textEl.deleteText(0, prefixLen - 1);
+      p.setHeading(levelToHeadingEnum_(level));
+      fixes++;
+      structureChanged = true;
+
+      const newLen = textEl.getText().length;
+      targets.textSlices.forEach((s) => {
+        if (s.blockKey === entry.blockKey) {
+          if (s.isPartial) {
+            s.sliceStart = Math.max(0, s.sliceStart - prefixLen);
+            s.sliceEnd = Math.min(newLen - 1, s.sliceEnd - prefixLen);
+          } else {
+            s.sliceStart = 0;
+            s.sliceEnd = newLen - 1;
+          }
+        }
+      });
+      return;
+    }
+
+    // Blockquotes: "> text" / ">> text"
+    const quoteMatch = raw.match(/^([ \t\u00A0]*(?:>[ \t\u00A0]*)+)(\S[\s\S]*)$/);
+    if (quoteMatch) {
+      const prefixLen = quoteMatch[1].length;
+      const textEl = p.editAsText();
+      textEl.deleteText(0, prefixLen - 1);
+      if (p.getIndentStart() === null || p.getIndentStart() < 18) {
+        p.setIndentStart(18);
+      }
+      fixes++;
+      const newLen = textEl.getText().length;
+      targets.textSlices.forEach((s) => {
+        if (s.blockKey === entry.blockKey) {
+          if (s.isPartial) {
+            s.sliceStart = Math.max(0, s.sliceStart - prefixLen);
+            s.sliceEnd = Math.min(newLen - 1, s.sliceEnd - prefixLen);
+          } else {
+            s.sliceStart = 0;
+            s.sliceEnd = newLen - 1;
+          }
+        }
+      });
+      return;
+    }
+
+    // Task checkboxes: "- [ ] Task" / "- [x] Done"
+    const taskMatch = raw.match(/^([ \t\u00A0]*[-*+][ \t\u00A0]+\[([ xX])\][ \t\u00A0]+)(\S[\s\S]*)$/);
+    if (taskMatch) {
+      const prefixLen = taskMatch[1].length;
+      const box = taskMatch[2].toLowerCase() === 'x' ? '☑ ' : '☐ ';
+      const textEl = p.editAsText();
+      textEl.deleteText(0, prefixLen - 1);
+      textEl.insertText(0, box);
+      fixes++;
+      const delta = box.length - prefixLen;
+      targets.textSlices.forEach((s) => {
+        if (s.blockKey === entry.blockKey) {
+          if (s.isPartial) {
+            s.sliceStart = Math.max(0, s.sliceStart + delta);
+            s.sliceEnd = Math.max(0, s.sliceEnd + delta);
+          } else {
+            s.sliceStart = 0;
+            s.sliceEnd = textEl.getText().length - 1;
+          }
+        }
+      });
+      return;
+    }
+
+    // Markdown bullet lists: "* item", "+ item", indented "  - item", or "- **item**"
+    if (!entry.isPartial) {
+      const bulletMatch = raw.match(/^([ \t\u00A0]*)([-*+])[ \t\u00A0]+(\S[\s\S]*)$/);
+      if (bulletMatch) {
+        const indentStr = bulletMatch[1];
+        const marker = bulletMatch[2];
+        const rest = bulletMatch[3];
+        const hasInlineMd = /\*\*|__|`|\*[^\s*]|\[[^\]]+\]\(https?:\/\//.test(rest);
+        const isDefiniteBullet = marker === '*' || marker === '+' || indentStr.length >= 2 || hasInlineMd;
+        if (isDefiniteBullet) {
+          const prefixLen = raw.length - rest.length;
+          const nest = Math.min(4, Math.floor(indentStr.replace(/\t/g, '  ').length / 2));
+          bulletsToConvert.push({ entry: entry, prefixLen: prefixLen, nest: nest });
+        }
+      }
+    }
+  });
+
+  // Convert Markdown bullets into real Docs ListItems in reverse order
+  const convertedKeys = {};
+  const newListItems = [];
+  for (let i = bulletsToConvert.length - 1; i >= 0; i--) {
+    const item = bulletsToConvert[i];
+    const p = item.entry.blockEl.asParagraph();
+    const parent = p.getParent();
+    if (!parent || parent.getType() !== DocumentApp.ElementType.BODY_SECTION) continue;
+    const pIdx = parent.getChildIndex(p);
+    p.editAsText().deleteText(0, item.prefixLen - 1);
+    const li = parent.insertListItem(pIdx, '');
+    li.setGlyphType(DocumentApp.GlyphType.BULLET);
+    if (item.nest > 0) li.setNestingLevel(item.nest);
+    let copied = false;
+    try {
+      for (let c = 0; c < p.getNumChildren(); c++) {
+        const ch = p.getChild(c);
+        if (ch.getType() === DocumentApp.ElementType.TEXT) {
+          li.appendText(ch.asText().copy());
+          copied = true;
+        }
+      }
+    } catch (_) {
+      copied = false;
+    }
+    if (!copied) li.setText(p.getText());
+    try {
+      parent.removeChild(p);
+    } catch (_) {
+      parent.appendParagraph('');
+      parent.removeChild(p);
+    }
+    convertedKeys[item.entry.blockKey] = true;
+    newListItems.push(li);
+    fixes++;
+    structureChanged = true;
+  }
+  if (newListItems.length > 0) {
+    pruneRemovedBlocks_(targets, convertedKeys);
+    newListItems.forEach((li) => collectBlockTextSlices_(li, targets.textSlices));
+  }
+
+  // Convert "---" into HorizontalRule
+  const hrRemovedKeys = {};
+  for (let i = hrToConvert.length - 1; i >= 0; i--) {
+    const entry = hrToConvert[i];
+    const p = entry.blockEl.asParagraph();
+    const parent = p.getParent();
+    if (parent && typeof parent.insertHorizontalRule === 'function') {
+      const pIdx = parent.getChildIndex(p);
+      parent.insertHorizontalRule(pIdx);
+      try {
+        parent.removeChild(p);
+        hrRemovedKeys[entry.blockKey] = true;
+      } catch (_) {
+        p.editAsText().setText('');
+      }
+      fixes++;
+      structureChanged = true;
+    }
+  }
+  pruneRemovedBlocks_(targets, hrRemovedKeys);
+
+  // Remove code fence paragraphs (``` / ~~~)
+  const removedFenceKeys = {};
+  for (let i = fencesToDelete.length - 1; i >= 0; i--) {
+    const entry = fencesToDelete[i];
+    if (safeRemoveParagraph_(entry.blockEl)) {
+      removedFenceKeys[entry.blockKey] = true;
+      structureChanged = true;
+      fixes++;
+    } else {
+      entry.blockEl.asParagraph().editAsText().setText('');
+      fixes++;
+    }
+  }
+  pruneRemovedBlocks_(targets, removedFenceKeys);
+
+  // 2. Inline Markdown: ![alt](url), [anchor](url), ***, **, __, ~~, *, _, `, escaped chars
+  targets.textSlices.forEach((slice) => {
+    const textEl = slice.textEl;
+    let raw = textEl.getText();
+    if (!raw || isSceneBreak(raw)) return;
+    const s = slice.sliceStart;
+    let e = Math.min(slice.sliceEnd, raw.length - 1);
+    if (s > e) return;
+
+    // 2a. Markdown links & images: ![alt](url) / [anchor](url) -> clickable Google Docs link
+    const mdLinkRe = /(!?)\[([^\]\r\n\u000b]+)\]\((https?:\/\/[^\s)\r\n\u000b]+)\)/g;
+    const linkMatches = [];
+    let lm;
+    while ((lm = mdLinkRe.exec(raw)) !== null) {
+      const st = lm.index;
+      const en = st + lm[0].length - 1;
+      if (st < s || en > e) continue;
+      linkMatches.push({ start: st, end: en, anchor: lm[2], url: lm[3] });
+    }
+    if (linkMatches.length > 0) {
+      for (let i = linkMatches.length - 1; i >= 0; i--) {
+        const item = linkMatches[i];
+        const attrPos = Math.min(raw.length - 1, item.start + 1);
+        const attrs = textEl.getAttributes(attrPos) || {};
+        textEl.deleteText(item.start, item.end);
+        textEl.insertText(item.start, item.anchor);
+        const newEnd = item.start + item.anchor.length - 1;
+        textEl.setAttributes(item.start, newEnd, attrs);
+        textEl.setLinkUrl(item.start, newEnd, item.url);
+        fixes++;
+      }
+      slice.sliceEnd += textEl.getText().length - raw.length;
+      raw = textEl.getText();
+      e = Math.min(slice.sliceEnd, raw.length - 1);
+      if (s > e) return;
+    }
+
+    const protectedMask = buildUrlProtectedMask_(textEl, raw, false);
+    const delMask = {};
+    const boldRanges = [];
+    const italicRanges = [];
+    const strikeRanges = [];
+    const isEscaped = (idx) => idx > 0 && raw[idx - 1] === '\\' && !(idx > 1 && raw[idx - 2] === '\\');
+
+    // 2b. Backticks `
+    for (let i = s; i <= e; i++) {
+      if (!protectedMask[i] && !isEscaped(i) && raw[i] === '`') {
+        delMask[i] = true;
+      }
+    }
+
+    // 2c. ***bold italic***
+    const triRe = /\*\*\*([^\r\n\u000b*](?:[^\r\n\u000b]*?[^\r\n\u000b*])?)\*\*\*/g;
+    let trm;
+    while ((trm = triRe.exec(raw)) !== null) {
+      const st = trm.index;
+      const en = st + trm[0].length - 1;
+      if (st < s || en > e || protectedMask[st] || protectedMask[en] || isEscaped(st)) continue;
+      delMask[st] = delMask[st + 1] = delMask[st + 2] = true;
+      delMask[en - 2] = delMask[en - 1] = delMask[en] = true;
+      boldRanges.push({ start: st + 3, end: en - 3 });
+      italicRanges.push({ start: st + 3, end: en - 3 });
+    }
+
+    // 2d. **bold**
+    const boldRe = /\*\*([^\r\n\u000b*](?:[^\r\n\u000b]*?[^\r\n\u000b*])?)\*\*/g;
+    let bm;
+    while ((bm = boldRe.exec(raw)) !== null) {
+      const st = bm.index;
+      const en = st + bm[0].length - 1;
+      if (st < s || en > e || protectedMask[st] || protectedMask[en] || isEscaped(st)) continue;
+      if (delMask[st] || delMask[en]) continue;
+      delMask[st] = delMask[st + 1] = true;
+      delMask[en - 1] = delMask[en] = true;
+      boldRanges.push({ start: st + 2, end: en - 2 });
+    }
+
+    // 2e. __bold__ (safe against snake_case)
+    const underBoldRe = /(^|[\s\u00A0(\[{«„"—–,;:])__([^\s_\r\n\u000b](?:[^\r\n\u000b]*?[^\s_\r\n\u000b])?)__(?=$|[\s\u00A0.,!?:;)\]}»“”—–])/g;
+    let ubm;
+    while ((ubm = underBoldRe.exec(raw)) !== null) {
+      const st = ubm.index + ubm[1].length;
+      const en = st + 2 + ubm[2].length + 2 - 1;
+      if (st < s || en > e || protectedMask[st] || protectedMask[en] || isEscaped(st)) continue;
+      if (delMask[st] || delMask[en]) continue;
+      delMask[st] = delMask[st + 1] = true;
+      delMask[en - 1] = delMask[en] = true;
+      boldRanges.push({ start: st + 2, end: en - 2 });
+    }
+
+    // 2f. ~~strikethrough~~
+    const strikeRe = /~~([^\s~\r\n\u000b](?:[^\r\n\u000b]*?[^\s~\r\n\u000b])?)~~/g;
+    let stm;
+    while ((stm = strikeRe.exec(raw)) !== null) {
+      const st = stm.index;
+      const en = st + stm[0].length - 1;
+      if (st < s || en > e || protectedMask[st] || protectedMask[en] || isEscaped(st)) continue;
+      if (delMask[st] || delMask[en]) continue;
+      delMask[st] = delMask[st + 1] = true;
+      delMask[en - 1] = delMask[en] = true;
+      strikeRanges.push({ start: st + 2, end: en - 2 });
+    }
+
+    // 2g. *italic*
+    const starItalicRe = /\*([^\s*\r\n\u000b](?:[^\r\n\u000b*]*?[^\s*\r\n\u000b])?)\*/g;
+    let sim;
+    while ((sim = starItalicRe.exec(raw)) !== null) {
+      const st = sim.index;
+      const en = st + sim[0].length - 1;
+      if (st < s || en > e || protectedMask[st] || protectedMask[en] || isEscaped(st)) continue;
+      if (delMask[st] || delMask[en]) continue;
+      if ((st > 0 && raw[st - 1] === '*') || (en + 1 < raw.length && raw[en + 1] === '*')) continue;
+      delMask[st] = true;
+      delMask[en] = true;
+      italicRanges.push({ start: st + 1, end: en - 1 });
+    }
+
+    // 2h. _italic_ (safe against snake_case)
+    const underItalicRe = /_([^\s_\r\n\u000b](?:[^\r\n\u000b_]*?[^\s_\r\n\u000b])?)_/g;
+    let uim;
+    while ((uim = underItalicRe.exec(raw)) !== null) {
+      const st = uim.index;
+      const en = st + uim[0].length - 1;
+      if (st < s || en > e || protectedMask[st] || protectedMask[en] || isEscaped(st)) continue;
+      if (delMask[st] || delMask[en]) continue;
+      const prev = st > 0 ? raw[st - 1] : '';
+      const next = en + 1 < raw.length ? raw[en + 1] : '';
+      if (prev !== '' && !/[\s\u00A0(\[{«„"—–,;:!?.]/.test(prev)) continue;
+      if (next !== '' && !/[\s\u00A0.,!?:;)\]}»“”—–]/.test(next)) continue;
+      delMask[st] = true;
+      delMask[en] = true;
+      italicRanges.push({ start: st + 1, end: en - 1 });
+    }
+
+    // 2i. Remaining stray ** or standalone __
+    const strayStarRe = /\*\*/g;
+    let sm;
+    while ((sm = strayStarRe.exec(raw)) !== null) {
+      const st = sm.index;
+      const en = st + 1;
+      if (st < s || en > e || protectedMask[st] || delMask[st] || isEscaped(st)) continue;
+      if ((st > 0 && raw[st - 1] === '*') || (en + 1 < raw.length && raw[en + 1] === '*')) continue;
+      delMask[st] = delMask[en] = true;
+    }
+
+    const strayUnderRe = /(^|[\s\u00A0(\[{])__(?=$|[\s\u00A0.,!?:;)\]}])/g;
+    let su;
+    while ((su = strayUnderRe.exec(raw)) !== null) {
+      const st = su.index + su[1].length;
+      const en = st + 1;
+      if (st < s || en > e || protectedMask[st] || delMask[st]) continue;
+      delMask[st] = delMask[en] = true;
+    }
+
+    // 2j. Unescape Markdown backslashes (\*, \_, \#, \-, \~, \`, \[, \])
+    for (let i = s; i < e; i++) {
+      if (!protectedMask[i] && !delMask[i] && raw[i] === '\\' && /[*_#\[\]()~`>-]/.test(raw[i + 1])) {
+        delMask[i] = true;
+        i++;
+      }
+    }
+
+    boldRanges.forEach((r) => {
+      if (r.start <= r.end) textEl.setBold(r.start, r.end, true);
+    });
+    italicRanges.forEach((r) => {
+      if (r.start <= r.end) textEl.setItalic(r.start, r.end, true);
+    });
+    strikeRanges.forEach((r) => {
+      if (r.start <= r.end) textEl.setStrikethrough(r.start, r.end, true);
+    });
+
+    const deletedRuns = deleteMaskRanges_(textEl, delMask, s, e);
+    if (deletedRuns > 0) {
+      slice.sliceEnd += textEl.getText().length - raw.length;
+      fixes += deletedRuns;
+    }
+  });
+
+  return { fixes: fixes, structureChanged: structureChanged };
+}
+
+/* --- Dialogue Parser & Formatter (RU / EN, preserves rich formatting) --- */
+
+function findTopLevelQuoteSpans_(raw, rangeStart, rangeEnd) {
+  const s = rangeStart != null ? Math.max(0, rangeStart) : 0;
+  const e = rangeEnd != null ? Math.min(raw.length - 1, rangeEnd) : raw.length - 1;
+  if (s > e) return [];
+  const sub = raw.slice(s, e + 1);
+  const spans = [];
+
+  if (sub.indexOf('«') !== -1 && sub.indexOf('»') !== -1) {
+    let depth = 0;
+    let spanStart = -1;
+    for (let i = s; i <= e; i++) {
+      if (raw[i] === '«') {
+        if (depth === 0) spanStart = i;
+        depth++;
+      } else if (raw[i] === '»' && depth > 0) {
+        depth--;
+        if (depth === 0 && spanStart >= 0) {
+          spans.push({ start: spanStart, end: i });
+          spanStart = -1;
+        }
+      }
+    }
+    return spans;
+  }
+
+  if (sub.indexOf('“') !== -1 && sub.indexOf('”') !== -1) {
+    let depth = 0;
+    let spanStart = -1;
+    for (let i = s; i <= e; i++) {
+      if (raw[i] === '“') {
+        if (depth === 0) spanStart = i;
+        depth++;
+      } else if (raw[i] === '”' && depth > 0) {
+        depth--;
+        if (depth === 0 && spanStart >= 0) {
+          spans.push({ start: spanStart, end: i });
+          spanStart = -1;
+        }
+      }
+    }
+    return spans;
+  }
+
+  if (sub.indexOf('"') !== -1) {
+    let depth = 0;
+    let spanStart = -1;
+    for (let i = s; i <= e; i++) {
+      if (raw[i] !== '"') continue;
+      const prev = i > s ? raw[i - 1] : '';
+      const next = i < e ? raw[i + 1] : '';
+      const openBefore = prev === '' || /[\s(\[{«„“"'—–\-/]/.test(prev);
+      const openAfter = next !== '' && !/[\s)\]}.,;:!?»“”'—–\-]/.test(next);
+      const closeBefore = prev !== '' && !/[\s(\[{«„—–\-/]/.test(prev);
+      const closeAfter = next === '' || /[\s.,;:!?)\]}»“”"'—–\-]/.test(next);
+
+      let kind;
+      if (openBefore && openAfter) kind = 'open';
+      else if (closeBefore && closeAfter) kind = 'close';
+      else kind = depth > 0 ? 'close' : 'open';
+
+      if (kind === 'open') {
+        if (depth === 0) spanStart = i;
+        depth++;
+      } else if (depth > 0) {
+        depth--;
+        if (depth === 0 && spanStart >= 0) {
+          spans.push({ start: spanStart, end: i });
+          spanStart = -1;
+        }
+      }
+    }
+  }
+
+  return spans;
+}
+
+function isLikelyQuotedDialogue_(raw, rangeStart, rangeEnd, spans) {
+  if (!spans || spans.length === 0) return false;
+  const prefix = raw.slice(rangeStart, spans[0].start).trim();
+  const lastSpan = spans[spans.length - 1];
+  const tail = raw.slice(lastSpan.end + 1, rangeEnd + 1).trim();
+  const firstInner = raw.slice(spans[0].start + 1, spans[0].end).trim();
+  const lastInner = raw.slice(lastSpan.start + 1, lastSpan.end).trim();
+
+  if (prefix === '') {
+    if (spans.length >= 2) return true;
+    if (/[.,!?…]$/.test(firstInner)) return true;
+    if (tail && /^[-–—]\s*(?!это\b)/i.test(tail)) return true;
+    return false;
+  }
+
+  // Narrative sentence followed by direct speech at the end of the paragraph
+  if (/[.!?…:]$/.test(prefix)) {
+    const endsWithSpeechOrTag = tail === '' || /^[-–—]/.test(tail);
+    const hasSpeechPunct = /[.!?…]$/.test(lastInner) || /[ \t\u00A0][-–—][ \t\u00A0]/.test(firstInner);
+    return endsWithSpeechOrTag && hasSpeechPunct;
+  }
+
+  return false;
+}
+
+function patchRuDialogueOnTextEl_(textEl, sliceStart, sliceEnd) {
+  const raw = textEl.getText();
+  const s = Math.max(0, sliceStart);
+  const e = Math.min(raw.length - 1, sliceEnd);
+  if (s > e) return 0;
+
+  const patches = [];
+  const sub = raw.slice(s, e + 1);
+
+  // Already starts with dash -> normalize leading dash & inline hyphens
+  const dashLead = sub.match(/^([ \t\u00A0]*[-–—][ \t\u00A0]*)/);
+  if (dashLead) {
+    if (dashLead[1] !== '—\u00A0') {
+      patches.push({ start: s, end: s + dashLead[1].length - 1, replacement: '—\u00A0' });
+    }
+    const midDashRe = /([ \t\u00A0]+)([-–])([ \t\u00A0]+)/g;
+    let md;
+    while ((md = midDashRe.exec(sub)) !== null) {
+      const st = s + md.index + md[1].length;
+      const en = st + md[2].length - 1;
+      patches.push({ start: st, end: en, replacement: '—' });
+    }
+    return applyTextPatchesRightToLeft_(textEl, patches);
+  }
+
+  const spans = findTopLevelQuoteSpans_(raw, s, e);
+  if (!isLikelyQuotedDialogue_(raw, s, e, spans)) return 0;
+
+  function patchInnerQuotesAndDashes(innerStart, innerEnd) {
+    if (innerStart > innerEnd) return;
+    let innerStraightOpen = true;
+    for (let i = innerStart; i <= innerEnd; i++) {
+      const ch = raw[i];
+      if (ch === '„') {
+        patches.push({ start: i, end: i, replacement: '«' });
+      } else if (ch === '“') {
+        patches.push({ start: i, end: i, replacement: '»' });
+      } else if (ch === '"') {
+        patches.push({ start: i, end: i, replacement: innerStraightOpen ? '«' : '»' });
+        innerStraightOpen = !innerStraightOpen;
+      }
+    }
+    const innerStr = raw.slice(innerStart, innerEnd + 1);
+    const dashRe = /([ \t\u00A0])([-–]{1,2})(?=[ \t\u00A0])/g;
+    let dm;
+    while ((dm = dashRe.exec(innerStr)) !== null) {
+      const st = innerStart + dm.index + dm[1].length;
+      const en = st + dm[2].length - 1;
+      patches.push({ start: st, end: en, replacement: '—' });
+    }
+  }
+
+  function pushSpeechToAuthorJoin(span, authorStart) {
+    let lastIdx = span.end - 1;
+    while (lastIdx > span.start && /[ \t\u00A0]/.test(raw[lastIdx])) lastIdx--;
+    const lastChar = lastIdx > span.start ? raw[lastIdx] : '';
+    const firstAuthorChar = raw[authorStart] || '';
+    const startsLower = /^[a-zа-яё]/.test(firstAuthorChar);
+
+    if (lastChar === '?' || lastChar === '!' || lastChar === '…' || lastChar === ',') {
+      patches.push({ start: lastIdx + 1, end: authorStart - 1, replacement: ' — ' });
+    } else if (lastChar === '.') {
+      if (startsLower) {
+        patches.push({ start: lastIdx, end: authorStart - 1, replacement: ', — ' });
+      } else {
+        patches.push({ start: lastIdx + 1, end: authorStart - 1, replacement: ' — ' });
+      }
+    } else {
+      patches.push({ start: lastIdx + 1, end: authorStart - 1, replacement: startsLower ? ', — ' : '. — ' });
+    }
+  }
+
+  // Replace leading quote (plus any leading spaces in slice) with "—\u00A0"
+  patches.push({ start: s, end: spans[0].start, replacement: '—\u00A0' });
+
+  for (let k = 0; k < spans.length; k++) {
+    const span = spans[k];
+    patchInnerQuotesAndDashes(span.start + 1, span.end - 1);
+
+    if (k < spans.length - 1) {
+      const nextSpan = spans[k + 1];
+      const gapStart = span.end + 1;
+      const gapEnd = nextSpan.start - 1;
+      const gapRaw = raw.slice(gapStart, gapEnd + 1);
+      const leadMatch = gapRaw.match(/^[ \t\u00A0]*(?:[-–—][ \t\u00A0]*)?/);
+      const trailMatch = gapRaw.match(/[ \t\u00A0]*$/);
+      const authorStart = gapStart + (leadMatch ? leadMatch[0].length : 0);
+      const authorEnd = gapEnd - (trailMatch ? trailMatch[0].length : 0);
+
+      if (authorStart <= authorEnd) {
+        pushSpeechToAuthorJoin(span, authorStart);
+        const authorLastChar = raw[authorEnd];
+        const nextJoin = /[.!?…,:]/.test(authorLastChar) ? ' — ' : '. — ';
+        patches.push({ start: authorEnd + 1, end: nextSpan.start, replacement: nextJoin });
+      } else {
+        patches.push({ start: span.end, end: nextSpan.start, replacement: ' ' });
+      }
+    } else {
+      const afterStart = span.end + 1;
+      const afterRaw = raw.slice(afterStart, e + 1);
+      const leadMatch = afterRaw.match(/^[ \t\u00A0]*(?:[-–—][ \t\u00A0]*)?/);
+      const trailMatch = afterRaw.match(/[ \t\u00A0]*$/);
+      const authorStart = afterStart + (leadMatch ? leadMatch[0].length : 0);
+      const authorEnd = e - (trailMatch ? trailMatch[0].length : 0);
+
+      if (authorStart <= authorEnd) {
+        pushSpeechToAuthorJoin(span, authorStart);
+      } else {
+        let lastIdx = span.end - 1;
+        while (lastIdx > span.start && /[ \t\u00A0]/.test(raw[lastIdx])) lastIdx--;
+        patches.push({ start: lastIdx + 1, end: span.end, replacement: '' });
+      }
+    }
+  }
+
+  return applyTextPatchesRightToLeft_(textEl, patches);
+}
+
+function patchEnDialogueOnTextEl_(textEl, sliceStart, sliceEnd) {
+  const raw = textEl.getText();
+  const s = Math.max(0, sliceStart);
+  const e = Math.min(raw.length - 1, sliceEnd);
+  if (s > e) return 0;
+
+  const sub = raw.slice(s, e + 1);
+  const leadMatch = sub.match(/^([ \t\u00A0]*[-–—][ \t\u00A0]+)/);
+  if (!leadMatch) return 0;
+
+  const patches = [];
+  const contentStart = s + leadMatch[1].length;
+  const content = raw.slice(contentStart, e + 1);
+
+  // Split by spaced em/en dashes (" — ", " – ")
+  const seps = [];
+  const sepRe = /[ \t\u00A0]+[—–][ \t\u00A0]+/g;
+  let sm;
+  while ((sm = sepRe.exec(content)) !== null) {
+    seps.push({ start: contentStart + sm.index, end: contentStart + sm.index + sm[0].length - 1 });
+  }
+
+  // Opening quote
+  patches.push({ start: s, end: contentStart - 1, replacement: '“' });
+
+  // Convert inner «» to English single quotes ‘’ inside speech parts
+  const parts = [];
+  let cursor = contentStart;
+  seps.forEach((sep) => {
+    parts.push({ start: cursor, end: sep.start - 1 });
+    cursor = sep.end + 1;
+  });
+  let trimEnd = e;
+  while (trimEnd >= cursor && /[ \t\u00A0]/.test(raw[trimEnd])) trimEnd--;
+  parts.push({ start: cursor, end: trimEnd });
+
+  for (let pIdx = 0; pIdx < parts.length; pIdx++) {
+    const part = parts[pIdx];
+    const isSpeech = pIdx % 2 === 0;
+    if (isSpeech) {
+      for (let i = part.start; i <= part.end; i++) {
+        if (raw[i] === '«') patches.push({ start: i, end: i, replacement: '‘' });
+        else if (raw[i] === '»') patches.push({ start: i, end: i, replacement: '’' });
+      }
+    }
+
+    if (pIdx < seps.length) {
+      const sep = seps[pIdx];
+      if (isSpeech) {
+        const lastChar = part.end >= part.start ? raw[part.end] : '';
+        const closeStr = /[.,!?…]/.test(lastChar) ? '” ' : ',” ';
+        patches.push({ start: sep.start, end: sep.end, replacement: closeStr });
+      } else {
+        patches.push({ start: sep.start, end: sep.end, replacement: ' “' });
+      }
+    } else if (isSpeech && part.end >= part.start) {
+      patches.push({ start: part.end + 1, end: part.end, replacement: '”' });
+    }
+  }
+
+  return applyTextPatchesRightToLeft_(textEl, patches);
+}
+
+function runDialoguesOnTargets_(targets, lang) {
+  let fixes = 0;
+  let structureChanged = false;
+
+  // Iterate in reverse so paragraph splits never invalidate earlier indices
+  for (let idx = targets.paragraphEntries.length - 1; idx >= 0; idx--) {
+    const entry = targets.paragraphEntries[idx];
+    const block = entry.blockEl;
+    if (!block || isUnsupportedElement_(block)) continue;
+    const blockType = block.getType();
+    if (blockType !== DocumentApp.ElementType.PARAGRAPH && blockType !== DocumentApp.ElementType.LIST_ITEM) continue;
+
+    const textEl = block.editAsText();
+    const raw = textEl.getText();
+    if (!raw || !raw.trim()) continue;
+
+    const s = entry.isPartial && entry.sliceStart !== null ? Math.max(0, entry.sliceStart) : 0;
+    const e = entry.isPartial && entry.sliceEnd !== null ? Math.min(raw.length - 1, entry.sliceEnd) : raw.length - 1;
+    if (s > e) continue;
+
+    if (lang === 'en') {
+      const changed = patchEnDialogueOnTextEl_(textEl, s, e);
+      if (changed > 0) fixes++;
+      continue;
+    }
+
+    // Russian system: if paragraph has narrative prefix + direct speech, split speech onto a new paragraph
+    if (!entry.isPartial && blockType === DocumentApp.ElementType.PARAGRAPH) {
+      const spans = findTopLevelQuoteSpans_(raw, 0, raw.length - 1);
+      if (spans.length > 0 && raw.slice(0, spans[0].start).trim() !== '' && isLikelyQuotedDialogue_(raw, 0, raw.length - 1, spans)) {
+        const parent = block.getParent();
+        if (parent && typeof parent.getChildIndex === 'function') {
+          const splitAt = spans[0].start;
+          const baseIdx = parent.getChildIndex(block);
+          const newP = parent.insertParagraph(baseIdx + 1, block.asParagraph().copy());
+
+          // Remove non-text children from cloned paragraph if any
+          for (let c = newP.getNumChildren() - 1; c >= 0; c--) {
+            if (newP.getChild(c).getType() !== DocumentApp.ElementType.TEXT) {
+              newP.removeChild(newP.getChild(c));
+            }
+          }
+
+          const newTextEl = newP.editAsText();
+          if (splitAt > 0) {
+            newTextEl.deleteText(0, splitAt - 1);
+          }
+
+          let cutStart = splitAt;
+          while (cutStart > 0 && /[ \t\u00A0]/.test(raw[cutStart - 1])) cutStart--;
+          if (cutStart < raw.length) {
+            textEl.deleteText(cutStart, raw.length - 1);
+          }
+
+          patchRuDialogueOnTextEl_(newTextEl, 0, newTextEl.getText().length - 1);
+          fixes++;
+          structureChanged = true;
+          continue;
+        }
+      }
+    }
+
+    const changed = patchRuDialogueOnTextEl_(textEl, s, e);
+    if (changed > 0) fixes++;
+  }
+
+  return { fixes: fixes, structureChanged: structureChanged };
+}
+
+/**
+ * Formats dialogues in the active selection, or across the active tab if nothing is selected.
+ */
+function formatDialogues(lang) {
   const doc = DocumentApp.getActiveDocument();
   const targets = getDoctorTargets_(doc);
-  const uiIsRu = lang ? lang === 'ru' : isRussianLocale_();
-  let fixes = 0;
+  const res = runDialoguesOnTargets_(targets, lang === 'en' ? 'en' : 'ru');
+  return {
+    ok: true,
+    scope: targets.scope,
+    fixes: res.fixes,
+    structureChanged: res.structureChanged,
+    skippedUnsupported: targets.skippedUnsupported
+  };
+}
 
-  fixes += runEmptyLinesOp_(targets, 1);
+function safeRemoveBlock_(block) {
+  if (!block || isUnsupportedElement_(block)) return false;
+  const parent = block.getParent();
+  if (!parent || typeof parent.getNumChildren !== 'function') return false;
+  if (parent.getNumChildren() <= 1) return false;
+  const idx = parent.getChildIndex(block);
+  if (idx === parent.getNumChildren() - 1) {
+    const prev = idx > 0 ? parent.getChild(idx - 1) : null;
+    if (!prev || isUnsupportedElement_(prev) || prev.getType() !== DocumentApp.ElementType.PARAGRAPH) {
+      return false;
+    }
+  }
+  try {
+    parent.removeChild(block);
+    return true;
+  } catch (e) {
+    return false;
+  }
+}
+
+function isBlockEmptyAfterImageRemoval_(block) {
+  if (!block || isUnsupportedElement_(block)) return false;
+  const t = block.getType();
+  if (t !== DocumentApp.ElementType.PARAGRAPH && t !== DocumentApp.ElementType.LIST_ITEM) return false;
+  const n = block.getNumChildren();
+  for (let i = 0; i < n; i++) {
+    const ch = block.getChild(i);
+    if (isUnsupportedElement_(ch) || ch.getType() !== DocumentApp.ElementType.TEXT) {
+      return false;
+    }
+  }
+  const raw = block.getText();
+  return raw.replace(/[ \t\r\n\u000b\u00A0\u200B\uFEFF]+/g, '') === '';
+}
+
+function collectImagesFromElement_(el, inlineImages, blocksForPositioned) {
+  if (!el || isUnsupportedElement_(el)) return;
+  const t = el.getType();
+  if (t === DocumentApp.ElementType.INLINE_IMAGE) {
+    inlineImages.push(el);
+  } else if (t === DocumentApp.ElementType.PARAGRAPH || t === DocumentApp.ElementType.LIST_ITEM) {
+    blocksForPositioned.push(el);
+    const n = el.getNumChildren();
+    for (let i = 0; i < n; i++) {
+      const ch = el.getChild(i);
+      if (!isUnsupportedElement_(ch) && ch.getType() === DocumentApp.ElementType.INLINE_IMAGE) {
+        inlineImages.push(ch);
+      }
+    }
+  } else if (
+    t === DocumentApp.ElementType.TABLE ||
+    t === DocumentApp.ElementType.TABLE_ROW ||
+    t === DocumentApp.ElementType.TABLE_CELL ||
+    t === DocumentApp.ElementType.BODY_SECTION
+  ) {
+    const n = el.getNumChildren();
+    for (let i = 0; i < n; i++) {
+      collectImagesFromElement_(el.getChild(i), inlineImages, blocksForPositioned);
+    }
+  }
+}
+
+/**
+ * Удаляет встроенные и плавающие изображения в выделении или на всей активной вкладке,
+ * убирая опустевшие абзацы и буллеты. Все текстовые ссылки сохраняются.
+ */
+function runRemoveImages_(doc, targets) {
+  const inlineImages = [];
+  const blocksForPositioned = [];
+  const selection = doc.getSelection();
+  const hasSelection = Boolean(selection && selection.getRangeElements().length > 0);
+
+  if (!hasSelection) {
+    collectImagesFromElement_(getActiveTabBody_(doc), inlineImages, blocksForPositioned);
+  } else {
+    selection.getRangeElements().forEach((re) => {
+      const el = re.getElement();
+      if (isUnsupportedElement_(el)) return;
+      const t = el.getType();
+      if (t === DocumentApp.ElementType.TEXT) return;
+
+      if (re.isPartial() && typeof el.getNumChildren === 'function') {
+        const s = re.getStartOffset();
+        const e = re.getEndOffsetInclusive();
+        for (let i = s; i <= e; i++) {
+          collectImagesFromElement_(el.getChild(i), inlineImages, blocksForPositioned);
+        }
+      } else {
+        collectImagesFromElement_(el, inlineImages, blocksForPositioned);
+      }
+    });
+  }
+
+  // Дедупликация встроенных картинок в прямом порядке документа
+  const uniqueImages = [];
+  const seenImgKeys = {};
+  inlineImages.forEach((img) => {
+    const key = getElementPathKey_(img);
+    if (!seenImgKeys[key]) {
+      seenImgKeys[key] = true;
+      uniqueImages.push(img);
+    }
+  });
+
+  const touchedBlocks = [];
+  const touchedBlockKeys = {};
+  let fixes = 0;
+  let structureChanged = false;
+
+  // Удаляем картинки с конца документа к началу
+  for (let i = uniqueImages.length - 1; i >= 0; i--) {
+    const img = uniqueImages[i];
+    const block = getDoctorBlockContainer_(img);
+    if (block) {
+      const bKey = getElementPathKey_(block);
+      if (!touchedBlockKeys[bKey]) {
+        touchedBlockKeys[bKey] = true;
+        touchedBlocks.push({ block: block, key: bKey });
+      }
+    }
+    try {
+      img.removeFromParent();
+      fixes++;
+      structureChanged = true;
+    } catch (_) {
+      if (block && typeof block.clear === 'function') {
+        try {
+          block.clear();
+          fixes++;
+          structureChanged = true;
+        } catch (__) {}
+      }
+    }
+  }
+
+  // Удаляем плавающие (обтекаемые) картинки
+  const seenPosBlockKeys = {};
+  for (let i = blocksForPositioned.length - 1; i >= 0; i--) {
+    const block = blocksForPositioned[i];
+    const bKey = getElementPathKey_(block);
+    if (seenPosBlockKeys[bKey]) continue;
+    seenPosBlockKeys[bKey] = true;
+    if (typeof block.getPositionedImages === 'function') {
+      const posImgs = block.getPositionedImages();
+      for (let p = posImgs.length - 1; p >= 0; p--) {
+        try {
+          block.removePositionedImage(posImgs[p].getId());
+          fixes++;
+          structureChanged = true;
+        } catch (_) {}
+      }
+    }
+  }
+
+  // Удаляем пустые абзацы и пустые пункты списков, оставшиеся после вырезки картинок
+  const removedKeys = {};
+  for (let i = 0; i < touchedBlocks.length; i++) {
+    const item = touchedBlocks[i];
+    try {
+      if (!isBlockEmptyAfterImageRemoval_(item.block)) continue;
+      if (safeRemoveBlock_(item.block)) {
+        removedKeys[item.key] = true;
+        structureChanged = true;
+      } else if (item.block.getText().length > 0) {
+        item.block.editAsText().setText('');
+      }
+    } catch (_) {}
+  }
+
+  if (targets && Object.keys(removedKeys).length > 0) {
+    pruneRemovedBlocks_(targets, removedKeys);
+  }
+
+  return {
+    scope: hasSelection ? 'selection' : 'body',
+    fixes: fixes,
+    structureChanged: structureChanged
+  };
+}
+
+/**
+ * Точечная команда Доктора: удалить картинки, сохранив текст и ссылки.
+ */
+function doctorRemoveImages() {
+  const doc = DocumentApp.getActiveDocument();
+  const targets = getDoctorTargets_(doc);
+  const res = runRemoveImages_(doc, targets);
+  return {
+    ok: true,
+    scope: res.scope,
+    fixes: res.fixes,
+    structureChanged: res.structureChanged,
+    skippedUnsupported: targets.skippedUnsupported
+  };
+}
+
+function doctorQuickClean(lang, options) {
+  const doc = DocumentApp.getActiveDocument();
+  let targets = getDoctorTargets_(doc);
+  const uiIsRu = lang ? lang === 'ru' : isRussianLocale_();
+  const opts = options || {};
+  const doRemoveImages = Boolean(opts.removeImages);
+  const doMarkdown = opts.cleanMarkdown !== false;
+  const doDialogues = Boolean(opts.fixDialogues);
+  const doResetStyle = Boolean(opts.resetStyle);
+
+  let fixes = 0;
+  let structureChanged = false;
+
+  if (doRemoveImages) {
+    const imgRes = runRemoveImages_(doc, targets);
+    fixes += imgRes.fixes;
+    if (imgRes.structureChanged) {
+      structureChanged = true;
+      if (targets.scope === 'body') {
+        targets = getDoctorTargets_(doc);
+      }
+    }
+  }
+
+  if (doMarkdown) {
+    const mdRes = runCleanMarkdownOnTargets_(targets, doc);
+    fixes += mdRes.fixes;
+    if (mdRes.structureChanged) {
+      structureChanged = true;
+      if (targets.scope === 'body') {
+        targets = getDoctorTargets_(doc);
+      }
+    }
+  }
+
+  if (doResetStyle) {
+    const resetRes = runResetStyleOnTargets_(targets, doc);
+    fixes += resetRes.fixes;
+    if (resetRes.structureChanged) {
+      structureChanged = true;
+    }
+  }
+
+  const emptyFixes = runEmptyLinesOp_(targets, 1);
+  if (emptyFixes > 0) {
+    fixes += emptyFixes;
+    structureChanged = true;
+  }
 
   targets.textSlices.forEach((slice) => {
     fixes += runCleanSpacesOnSlice_(slice);
@@ -2018,7 +3861,19 @@ function doctorQuickClean(lang) {
     fixes += runTypographyOnSlice_(slice, uiIsRu);
   });
 
-  return { ok: true, scope: targets.scope, fixes: fixes };
+  if (doDialogues) {
+    const dlgRes = runDialoguesOnTargets_(targets, uiIsRu ? 'ru' : 'en');
+    fixes += dlgRes.fixes;
+    if (dlgRes.structureChanged) structureChanged = true;
+  }
+
+  return {
+    ok: true,
+    scope: targets.scope,
+    fixes: fixes,
+    structureChanged: structureChanged,
+    skippedUnsupported: targets.skippedUnsupported
+  };
 }
 
 /**
@@ -2028,7 +3883,13 @@ function doctorRemoveEmptyLines() {
   const doc = DocumentApp.getActiveDocument();
   const targets = getDoctorTargets_(doc);
   const fixes = runEmptyLinesOp_(targets, 0);
-  return { ok: true, scope: targets.scope, fixes: fixes };
+  return {
+    ok: true,
+    scope: targets.scope,
+    fixes: fixes,
+    structureChanged: fixes > 0,
+    skippedUnsupported: targets.skippedUnsupported
+  };
 }
 
 /**
@@ -2040,25 +3901,26 @@ function doctorSoftBreaksToParagraphs() {
   const targets = getDoctorTargets_(doc);
   let fixes = 0;
 
-  targets.paragraphEntries.forEach((entry) => {
+  for (let idx = targets.paragraphEntries.length - 1; idx >= 0; idx--) {
+    const entry = targets.paragraphEntries[idx];
     const block = entry.blockEl;
-    if (!block) return;
+    if (!block || isUnsupportedElement_(block)) continue;
     const blockType = block.getType();
     if (blockType !== DocumentApp.ElementType.PARAGRAPH && blockType !== DocumentApp.ElementType.LIST_ITEM) {
-      return;
+      continue;
     }
 
     const parent = block.getParent();
-    if (!parent || typeof parent.getChildIndex !== 'function') return;
+    if (!parent || typeof parent.getChildIndex !== 'function') continue;
 
     const textEl = block.editAsText();
     const raw = textEl.getText();
     const fullLen = raw.length;
-    if (fullLen === 0) return;
+    if (fullLen === 0) continue;
 
     const rangeStart = entry.isPartial && entry.sliceStart !== null ? Math.max(0, entry.sliceStart) : 0;
     const rangeEnd = entry.isPartial && entry.sliceEnd !== null ? Math.min(fullLen - 1, entry.sliceEnd) : fullLen - 1;
-    if (rangeStart > rangeEnd) return;
+    if (rangeStart > rangeEnd) continue;
 
     const breaks = [];
     for (let i = rangeStart; i <= rangeEnd; i++) {
@@ -2070,7 +3932,7 @@ function doctorSoftBreaksToParagraphs() {
         breaks.push({ pos: i, len: 1 });
       }
     }
-    if (breaks.length === 0) return;
+    if (breaks.length === 0) continue;
 
     const chunks = [];
     let cursor = 0;
@@ -2127,13 +3989,20 @@ function doctorSoftBreaksToParagraphs() {
     }
 
     fixes += breaks.length;
-  });
+  }
 
-  return { ok: true, scope: targets.scope, fixes: fixes };
+  return {
+    ok: true,
+    scope: targets.scope,
+    fixes: fixes,
+    structureChanged: fixes > 0,
+    skippedUnsupported: targets.skippedUnsupported
+  };
 }
 
 /**
- * Cleans multiple spaces, leading/trailing line spaces, and hanging spaces before punctuation.
+ * Cleans multiple spaces, leading/trailing line spaces, hanging spaces before punctuation,
+ * and inserts missing spaces after , ; : ! ? before letters.
  */
 function doctorCleanSpaces() {
   const doc = DocumentApp.getActiveDocument();
@@ -2144,11 +4013,16 @@ function doctorCleanSpaces() {
     fixes += runCleanSpacesOnSlice_(slice);
   });
 
-  return { ok: true, scope: targets.scope, fixes: fixes };
+  return {
+    ok: true,
+    scope: targets.scope,
+    fixes: fixes,
+    skippedUnsupported: targets.skippedUnsupported
+  };
 }
 
 /**
- * Applies typographic quotes and em-dashes while preserving formatting and links.
+ * Applies smart nested quotes, em-dashes, Russian particle gluing, ellipses, and № spacing.
  */
 function doctorTypography(lang) {
   const doc = DocumentApp.getActiveDocument();
@@ -2160,207 +4034,36 @@ function doctorTypography(lang) {
     fixes += runTypographyOnSlice_(slice, uiIsRu);
   });
 
-  return { ok: true, scope: targets.scope, fixes: fixes };
+  return {
+    ok: true,
+    scope: targets.scope,
+    fixes: fixes,
+    skippedUnsupported: targets.skippedUnsupported
+  };
 }
 
-/**
- * Strips raw AI Markdown markers (**, __, `) and converts ### headings into real Docs headings.
- */
 function doctorCleanMarkdown() {
   const doc = DocumentApp.getActiveDocument();
   const targets = getDoctorTargets_(doc);
-  let fixes = 0;
-  let structureChanged = false;
-
-  const isSceneBreak = (str) => /^[ \t]*(?:\*{3,}|_{3,}|\*\s+\*\s+\*)[ \t]*$/.test(str);
-
-  // 1. Convert markdown headings (### Title) and remove standalone code fences (```lang)
-  targets.paragraphEntries.forEach((entry) => {
-    const block = entry.blockEl;
-    if (!block || block.getType() !== DocumentApp.ElementType.PARAGRAPH) return;
-    const p = block.asParagraph();
-    const raw = p.getText();
-    if (!raw || isSceneBreak(raw)) return;
-    if (entry.isPartial && entry.sliceStart !== null && entry.sliceStart > 0) return;
-
-    const fenceMatch = raw.match(/^[ \t]*```[a-zA-Z0-9_-]*[ \t]*$/);
-    if (fenceMatch) {
-      p.editAsText().setText('');
-      fixes++;
-      return;
-    }
-
-    const headingMatch = raw.match(/^([ \t]*(#{1,6})[ \t]+)(\S[\s\S]*)$/);
-    if (headingMatch) {
-      const prefixLen = headingMatch[1].length;
-      const level = headingMatch[2].length;
-      const textEl = p.editAsText();
-
-      // Remove optional closing ATX hashes ("### Title ###")
-      const closingMatch = raw.match(/([ \t]+#+)[ \t]*$/);
-      if (closingMatch && closingMatch.index >= prefixLen) {
-        textEl.deleteText(closingMatch.index, raw.length - 1);
-      }
-
-      textEl.deleteText(0, prefixLen - 1);
-      p.setHeading(levelToHeadingEnum_(level));
-      fixes++;
-      structureChanged = true;
-
-      // Keep any matching textSlice bounds in sync for inline cleanup
-      const newLen = textEl.getText().length;
-      const bKey = entry.blockKey || getElementPathKey_(block);
-      targets.textSlices.forEach((s) => {
-        if (s.blockKey === bKey) {
-          if (s.isPartial) {
-            s.sliceStart = Math.max(0, s.sliceStart - prefixLen);
-            s.sliceEnd = Math.min(newLen - 1, s.sliceEnd - prefixLen);
-          } else {
-            s.sliceStart = 0;
-            s.sliceEnd = newLen - 1;
-          }
-        }
-      });
-    }
-  });
-
-  // 2. Clean inline markdown tokens (**, __, `) preserving existing bold/italic/links
-  targets.textSlices.forEach((slice) => {
-    const textEl = slice.textEl;
-    const raw = textEl.getText();
-    if (!raw || isSceneBreak(raw)) return;
-    const s = slice.sliceStart;
-    const e = Math.min(slice.sliceEnd, raw.length - 1);
-    if (s > e) return;
-
-    const protectedMask = buildUrlProtectedMask_(textEl, raw);
-    const delMask = {};
-    const boldRanges = [];
-
-    // 2a. Backticks: triple ``` first, then inline `code`, then orphan backticks
-    let i = s;
-    while (i <= e) {
-      if (protectedMask[i]) {
-        i++;
-        continue;
-      }
-      if (raw[i] === '`') {
-        delMask[i] = true;
-      }
-      i++;
-    }
-
-    // 2b. Paired **bold** markers (ignoring scene breaks)
-    const boldRe = /\*\*([^\r\n\u000b*](?:[^\r\n\u000b]*?[^\r\n\u000b*])?)\*\*/g;
-    let bm;
-    while ((bm = boldRe.exec(raw)) !== null) {
-      const openStart = bm.index;
-      const closeEnd = openStart + bm[0].length - 1;
-      if (openStart < s || closeEnd > e) continue;
-      if (protectedMask[openStart] || protectedMask[closeEnd]) continue;
-      delMask[openStart] = true;
-      delMask[openStart + 1] = true;
-      delMask[closeEnd - 1] = true;
-      delMask[closeEnd] = true;
-      boldRanges.push({ start: openStart + 2, end: closeEnd - 2 });
-    }
-
-    // 2c. Paired __bold__ markers (safe against snake_case / dunder identifiers)
-    const underRe = /(^|[\s(\[{«„"—–,;:])__([^\s_\r\n\u000b](?:[^\r\n\u000b]*?[^\s_\r\n\u000b])?)__(?=$|[\s.,!?:;)\]}»“”—–])/g;
-    let um;
-    while ((um = underRe.exec(raw)) !== null) {
-      const openStart = um.index + um[1].length;
-      const closeEnd = openStart + 2 + um[2].length + 2 - 1;
-      if (openStart < s || closeEnd > e) continue;
-      if (protectedMask[openStart] || protectedMask[closeEnd]) continue;
-      delMask[openStart] = true;
-      delMask[openStart + 1] = true;
-      delMask[closeEnd - 1] = true;
-      delMask[closeEnd] = true;
-      boldRanges.push({ start: openStart + 2, end: closeEnd - 2 });
-    }
-
-    // 2d. Remaining stray ** or standalone __
-    const strayStarRe = /\*\*/g;
-    let sm;
-    while ((sm = strayStarRe.exec(raw)) !== null) {
-      const st = sm.index;
-      const en = st + 1;
-      if (st < s || en > e || protectedMask[st] || delMask[st]) continue;
-      // Avoid touching runs of 3+ asterisks (*** scene breaks)
-      if ((st > 0 && raw[st - 1] === '*') || (en + 1 < raw.length && raw[en + 1] === '*')) continue;
-      delMask[st] = true;
-      delMask[en] = true;
-    }
-
-    const strayUnderRe = /(^|[\s(\[{])__(?=$|[\s.,!?:;)\]}])/g;
-    let su;
-    while ((su = strayUnderRe.exec(raw)) !== null) {
-      const st = su.index + su[1].length;
-      const en = st + 1;
-      if (st < s || en > e || protectedMask[st] || delMask[st]) continue;
-      delMask[st] = true;
-      delMask[en] = true;
-    }
-
-    boldRanges.forEach((br) => {
-      if (br.start <= br.end) {
-        textEl.setBold(br.start, br.end, true);
-      }
-    });
-
-    const deletedRuns = deleteMaskRanges_(textEl, delMask, s, e);
-    fixes += deletedRuns;
-  });
-
-  return { ok: true, scope: targets.scope, fixes: fixes, structureChanged: structureChanged };
+  const res = runCleanMarkdownOnTargets_(targets, doc);
+  return {
+    ok: true,
+    scope: targets.scope,
+    fixes: res.fixes,
+    structureChanged: res.structureChanged,
+    skippedUnsupported: targets.skippedUnsupported
+  };
 }
 
-/**
- * Clears pasted background highlights (BACKGROUND_COLOR) and forced fonts (FONT_FAMILY)
- * while preserving bold, italic, underline, colors, links, and headings.
- */
 function doctorResetBackgroundAndFont() {
   const doc = DocumentApp.getActiveDocument();
   const targets = getDoctorTargets_(doc);
-  let fixes = 0;
-
-  targets.textSlices.forEach((slice) => {
-    const textEl = slice.textEl;
-    const raw = textEl.getText();
-    if (!raw) return;
-    const s = slice.sliceStart;
-    const e = Math.min(slice.sliceEnd, raw.length - 1);
-    if (s > e) return;
-
-    const indices = textEl.getTextAttributeIndices();
-    const segments = [];
-    for (let i = 0; i < indices.length; i++) {
-      const runStart = indices[i];
-      const runEnd = i + 1 < indices.length ? indices[i + 1] - 1 : raw.length - 1;
-      const segStart = Math.max(runStart, s);
-      const segEnd = Math.min(runEnd, e);
-      if (segStart <= segEnd) {
-        segments.push({ start: segStart, end: segEnd });
-      }
-    }
-
-    segments.forEach((seg) => {
-      const hasBg = textEl.getBackgroundColor(seg.start) !== null;
-      const hasFont = textEl.getFontFamily(seg.start) !== null;
-      if (!hasBg && !hasFont) return;
-
-      const linkUrl = textEl.getLinkUrl(seg.start);
-      const attrs = textEl.getAttributes(seg.start) || {};
-      attrs[DocumentApp.Attribute.BACKGROUND_COLOR] = null;
-      attrs[DocumentApp.Attribute.FONT_FAMILY] = null;
-      textEl.setAttributes(seg.start, seg.end, attrs);
-      if (linkUrl) {
-        textEl.setLinkUrl(seg.start, seg.end, linkUrl);
-      }
-      fixes++;
-    });
-  });
-
-  return { ok: true, scope: targets.scope, fixes: fixes };
+  const res = runResetStyleOnTargets_(targets, doc);
+  return {
+    ok: true,
+    scope: targets.scope,
+    fixes: res.fixes,
+    structureChanged: res.structureChanged,
+    skippedUnsupported: targets.skippedUnsupported
+  };
 }

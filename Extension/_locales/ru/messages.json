@@ -5,29 +5,59 @@
   "extDesc": {
     "message": "Превратите ваши Google Документы в удобный писательский инструмент: включите режим фокуса и управляйте структурой рукописи."
   },
-  "collapsePanel": {
-    "message": "Свернуть панель"
+  "panelToggleBtn": {
+    "message": "GWriter"
   },
-  "expandPanel": {
-    "message": "Развернуть панель"
+  "panelToggleTip": {
+    "message": "Развернуть или свернуть панель GWriter"
   },
-  "collapseTabTitle": {
-    "message": "Свернуть / развернуть вкладку"
+  "focusBtn": {
+    "message": "Фокус"
   },
-  "refreshTreeTitle": {
-    "message": "Обновить структуру и подсчёт слов"
+  "focusTip": {
+    "message": "Включить фокус-режим (скрыть лишний интерфейс)"
+  },
+  "exitBtn": {
+    "message": "Выйти"
+  },
+  "exitTip": {
+    "message": "Выйти из фокус-режима (Esc)"
   },
   "addTabBtn": {
     "message": "+ Вкладка"
   },
+  "addTabTip": {
+    "message": "Создать новую вкладку документа"
+  },
   "addH1Btn": {
-    "message": "+ H1"
+    "message": "+H1"
   },
   "addH2Btn": {
-    "message": "+ H2"
+    "message": "+H2"
   },
   "addH3Btn": {
-    "message": "+ H3"
+    "message": "+H3"
+  },
+  "addH1Tip": {
+    "message": "Оформить строку как заголовок H1"
+  },
+  "addH2Tip": {
+    "message": "Оформить строку как заголовок H2"
+  },
+  "addH3Tip": {
+    "message": "Оформить строку как заголовок H3"
+  },
+  "structureTitle": {
+    "message": "Структура"
+  },
+  "structureTip": {
+    "message": "Навигация по вкладкам и заголовкам документа"
+  },
+  "refreshTreeTitle": {
+    "message": "Обновить структуру"
+  },
+  "collapseTabTitle": {
+    "message": "Свернуть или развернуть эту вкладку"
   },
   "initStructureBtn": {
     "message": "✨ Подхватить текст"
@@ -39,10 +69,34 @@
     "message": "Рукопись"
   },
   "exportTitle": {
-    "message": "Экспорт (Чистовик)"
+    "message": "Экспорт"
   },
-  "exportHint": {
-    "message": "Скачивает вкладку «Рукопись» через меню Google Docs."
+  "exportScopeTab": {
+    "message": "Текущая вкладка"
+  },
+  "exportScopeH1": {
+    "message": "Текущий H1"
+  },
+  "exportScopeH2": {
+    "message": "Текущий H2"
+  },
+  "exportScopeH3": {
+    "message": "Текущий H3"
+  },
+  "exportScopeTip": {
+    "message": "Выберите область экспорта: вся вкладка или текущий заголовок"
+  },
+  "exportMdTip": {
+    "message": "Скачать Markdown (Alt+клик — скопировать в буфер)"
+  },
+  "exportTabOnlyTip": {
+    "message": "Доступно только для всей вкладки"
+  },
+  "statusCopiedMarkdown": {
+    "message": "Markdown «$1» скопирован в буфер"
+  },
+  "statusMarkdownEmpty": {
+    "message": "Не удалось получить текст для Markdown"
   },
   "exportDocx": {
     "message": ".docx"
@@ -50,26 +104,35 @@
   "exportRtf": {
     "message": ".rtf"
   },
-  "exportTxt": {
-    "message": ".txt"
-  },
   "exportMd": {
     "message": ".md"
+  },
+  "exportBtnTip": {
+    "message": "Чистая выгрузка текущей активной вкладки в формате $1"
+  },
+  "statsLabel": {
+    "message": "Статистика"
+  },
+  "statsTip": {
+    "message": "Нажмите для смены: слова → знаки → скрыть (считает выделенный фрагмент)"
   },
   "hudTheme": {
     "message": "Тема"
   },
+  "themeTip": {
+    "message": "Переключить тёмную и светлую тему"
+  },
   "hudTypewriter": {
-    "message": "Машинка"
+    "message": "Пишущая машинка"
+  },
+  "typewriterTip": {
+    "message": "Удерживать активную строку по центру экрана"
   },
   "hudSound": {
-    "message": "Звук"
-  },
-  "hudSoundTitle": {
     "message": "Звук клавиш"
   },
-  "hudExit": {
-    "message": "Выход (Esc)"
+  "soundTip": {
+    "message": "Включить или выключить звук механической клавиатуры"
   },
   "focusStatsWords": {
     "message": "Статистика: $1 слов"
@@ -83,17 +146,11 @@
   "focusStatsSelectionChars": {
     "message": "Статистика: $1 символов (выделено)"
   },
-  "focusStatsTitle": {
-    "message": "Клик: слова / символы / скрыть"
-  },
-  "statusReady": {
-    "message": "Готово"
-  },
   "wordsShort": {
     "message": "$1 сл."
   },
-  "wordsTotalTitle": {
-    "message": "Слов в активной вкладке"
+  "statusReady": {
+    "message": "Готово"
   },
   "statusClickDoc": {
     "message": "Кликните в текст документа"
@@ -130,5 +187,20 @@
   },
   "statusExportError": {
     "message": "Ошибка экспорта: $1"
+  },
+  "popupConnected": {
+    "message": "Подключено к активному Google Документу"
+  },
+  "popupOpenDocHint": {
+    "message": "Откройте вкладку с документом Google Docs для управления режимом фокуса и заголовками"
+  },
+  "popupSectionFocus": {
+    "message": "Фокус-среда"
+  },
+  "popupSectionHeadings": {
+    "message": "Быстрые заголовки"
+  },
+  "popupShortcutHint": {
+    "message": "Вкл/выкл фокуса: Alt+Shift+F"
   }
 }

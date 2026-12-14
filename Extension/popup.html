@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>GWriter</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body dir="ltr">
+  <header class="pop-header">
+    <div class="pop-brand">
+      <img src="icons/32.png" alt="GWriter">
+      <span id="pop-title">GWriter</span>
+    </div>
+    <div class="pop-header-actions">
+      <button type="button" class="pop-btn" id="pop-sidebar-toggle" data-tip-prefer="bottom"></button>
+      <button type="button" class="pop-btn pop-btn-primary" id="pop-focus-toggle" data-tip-prefer="bottom"></button>
+    </div>
+  </header>
+
+  <main class="pop-main">
+    <div class="pop-status-bar" id="pop-conn-bar">
+      <span class="pop-dot" id="pop-dot"></span>
+      <span class="pop-conn-text" id="pop-conn-text"></span>
+    </div>
+
+    <section class="pop-section">
+      <div class="pop-section-head">
+        <span class="pop-section-title" id="pop-sec-focus"></span>
+        <button type="button" class="pop-stats-badge" id="pop-stats-badge"></button>
+      </div>
+      <div class="pop-switch-list">
+        <button type="button" class="pop-switch-item" id="pop-theme">
+          <span class="pop-switch-label" id="pop-theme-label"></span>
+          <span class="pop-pill" aria-hidden="true"></span>
+        </button>
+        <button type="button" class="pop-switch-item" id="pop-typewriter">
+          <span class="pop-switch-label" id="pop-typewriter-label"></span>
+          <span class="pop-pill" aria-hidden="true"></span>
+        </button>
+        <button type="button" class="pop-switch-item" id="pop-sound">
+          <span class="pop-switch-label" id="pop-sound-label"></span>
+          <span class="pop-pill" aria-hidden="true"></span>
+        </button>
+      </div>
+    </section>
+
+    <section class="pop-section">
+      <div class="pop-section-head">
+        <span class="pop-section-title" id="pop-sec-headings"></span>
+        <span class="pop-badge-chip" id="pop-structure-chip"></span>
+      </div>
+      <div class="pop-heading-row">
+        <button type="button" class="pop-btn pop-heading-btn" id="pop-h1">+H1</button>
+        <button type="button" class="pop-btn pop-heading-btn" id="pop-h2">+H2</button>
+        <button type="button" class="pop-btn pop-heading-btn" id="pop-h3">+H3</button>
+      </div>
+    </section>
+  </main>
+
+  <footer class="pop-footer">
+    <span id="pop-shortcut"></span>
+  </footer>
+
+  <script src="tooltip.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

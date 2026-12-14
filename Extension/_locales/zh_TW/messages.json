@@ -1,0 +1,206 @@
+{
+  "extName": {
+    "message": "GWriter：Google 文件專注寫作模式"
+  },
+  "extDesc": {
+    "message": "將 Google 文件打造成純粹的寫作工具：一鍵隱藏干擾介面、快速建立標題大綱、即時字數統計、打字機捲動與機械鍵盤音效。"
+  },
+  "panelToggleBtn": {
+    "message": "GWriter"
+  },
+  "panelToggleTip": {
+    "message": "展開或收合 GWriter 面板"
+  },
+  "focusBtn": {
+    "message": "專注模式"
+  },
+  "focusTip": {
+    "message": "進入專注模式（隱藏多餘介面）"
+  },
+  "exitBtn": {
+    "message": "退出"
+  },
+  "exitTip": {
+    "message": "退出專注模式 (Esc)"
+  },
+  "addTabBtn": {
+    "message": "+ 分頁"
+  },
+  "addTabTip": {
+    "message": "新增文件分頁"
+  },
+  "addH1Btn": {
+    "message": "+H1"
+  },
+  "addH2Btn": {
+    "message": "+H2"
+  },
+  "addH3Btn": {
+    "message": "+H3"
+  },
+  "addH1Tip": {
+    "message": "設定為標題 1"
+  },
+  "addH2Tip": {
+    "message": "設定為標題 2"
+  },
+  "addH3Tip": {
+    "message": "設定為標題 3"
+  },
+  "structureTitle": {
+    "message": "文件結構"
+  },
+  "structureTip": {
+    "message": "瀏覽文件分頁與標題大綱"
+  },
+  "refreshTreeTitle": {
+    "message": "重新整理結構"
+  },
+  "collapseTabTitle": {
+    "message": "摺疊或展開此分頁"
+  },
+  "initStructureBtn": {
+    "message": "✨ 設定手稿分頁"
+  },
+  "initStructureTitle": {
+    "message": "將預設分頁名稱改為「Manuscript」"
+  },
+  "folderManuscript": {
+    "message": "Manuscript"
+  },
+  "exportTitle": {
+    "message": "匯出"
+  },
+  "exportScopeTab": {
+    "message": "目前分頁"
+  },
+  "exportScopeH1": {
+    "message": "目前 H1"
+  },
+  "exportScopeH2": {
+    "message": "目前 H2"
+  },
+  "exportScopeH3": {
+    "message": "目前 H3"
+  },
+  "exportScopeTip": {
+    "message": "選擇匯出範圍：目前分頁或目前標題段落"
+  },
+  "exportMdTip": {
+    "message": "下載 Markdown（Alt+點擊複製到剪貼簿）"
+  },
+  "exportTabOnlyTip": {
+    "message": "僅適用於整個目前分頁"
+  },
+  "statusCopiedMarkdown": {
+    "message": "已將「$1」的 Markdown 複製到剪貼簿"
+  },
+  "statusMarkdownEmpty": {
+    "message": "找不到可匯出為 Markdown 的文字"
+  },
+  "exportDocx": {
+    "message": ".docx"
+  },
+  "exportRtf": {
+    "message": ".rtf"
+  },
+  "exportMd": {
+    "message": ".md"
+  },
+  "exportBtnTip": {
+    "message": "乾淨匯出目前使用中的分頁（$1 格式）"
+  },
+  "statsLabel": {
+    "message": "字數統計"
+  },
+  "statsTip": {
+    "message": "點擊切換：單字數 → 字元數 → 隱藏（選取文字時顯示選區統計）"
+  },
+  "hudTheme": {
+    "message": "主題"
+  },
+  "themeTip": {
+    "message": "切換深色與淺色專注主題"
+  },
+  "hudTypewriter": {
+    "message": "打字機模式"
+  },
+  "typewriterTip": {
+    "message": "讓目前輸入行保持在螢幕中央"
+  },
+  "hudSound": {
+    "message": "打字音效"
+  },
+  "soundTip": {
+    "message": "開啟或關閉機械鍵盤打字音效"
+  },
+  "focusStatsWords": {
+    "message": "字數統計：$1 詞"
+  },
+  "focusStatsChars": {
+    "message": "字數統計：$1 字元"
+  },
+  "focusStatsSelectionWords": {
+    "message": "字數統計：$1 詞（已選取）"
+  },
+  "focusStatsSelectionChars": {
+    "message": "字數統計：$1 字元（已選取）"
+  },
+  "wordsShort": {
+    "message": "$1 詞"
+  },
+  "statusReady": {
+    "message": "就緒"
+  },
+  "statusClickDoc": {
+    "message": "請先點擊文件內容區域"
+  },
+  "statusStructureReady": {
+    "message": "文件結構已設定完成"
+  },
+  "statusExporting": {
+    "message": "正在準備匯出..."
+  },
+  "statusTabAdded": {
+    "message": "已新增分頁"
+  },
+  "statusAddTabNotFound": {
+    "message": "找不到新增分頁按鈕"
+  },
+  "statusHeadingAdded": {
+    "message": "已套用標題 H$1"
+  },
+  "statusTabRenamed": {
+    "message": "分頁已重新命名為「$1」"
+  },
+  "statusNoDefaultTab": {
+    "message": "已保留自訂分頁名稱"
+  },
+  "statusEmptyTree": {
+    "message": "尚未偵測到分頁或標題"
+  },
+  "statusExportStarted": {
+    "message": "已開始匯出「$1」"
+  },
+  "statusExportMenuNotFound": {
+    "message": "無法開啟「檔案 → 下載」選單"
+  },
+  "statusExportError": {
+    "message": "匯出失敗：$1"
+  },
+  "popupConnected": {
+    "message": "已連線至目前開啟的 Google 文件"
+  },
+  "popupOpenDocHint": {
+    "message": "請開啟 Google 文件分頁以即時使用專注模式與標題功能"
+  },
+  "popupSectionFocus": {
+    "message": "專注設定"
+  },
+  "popupSectionHeadings": {
+    "message": "快速標題"
+  },
+  "popupShortcutHint": {
+    "message": "切換專注模式：Alt+Shift+F"
+  }
+}

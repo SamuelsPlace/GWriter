@@ -758,7 +758,17 @@
       color: var(--text-muted);
       display: flex;
       align-items: center;
+      justify-content: space-between;
+      gap: 8px;
       min-height: 28px;
+      flex-shrink: 0;
+    }
+
+    .rk-version {
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--text-muted);
+      opacity: 0.75;
       flex-shrink: 0;
     }
 
@@ -859,7 +869,23 @@
 
     <div class="rk-flat-section">
       <p class="rk-section-title" data-i18n="doctorQuickTitle">Комплексная уборка</p>
-      <p class="rk-hint" data-i18n="doctorQuickDesc">1) Сжимает пустые строки  2) Чистит пробелы  3) Кавычки «» и тире —</p>
+      <p class="rk-hint" data-i18n="doctorQuickDesc">Пустые строки, пробелы, типографика («», —, …) + опции ниже:</p>
+      <label class="rk-switch-row">
+        <span class="rk-switch-label" data-i18n="quickOptMd">Очищать Markdown (###, **, *, ссылки)</span>
+        <input type="checkbox" class="rk-switch-input" id="opt-quick-md" checked>
+      </label>
+      <label class="rk-switch-row">
+        <span class="rk-switch-label" data-i18n="quickOptDlg">Лечить диалоги (по языку RU / EN)</span>
+        <input type="checkbox" class="rk-switch-input" id="opt-quick-dlg">
+      </label>
+      <label class="rk-switch-row">
+        <span class="rk-switch-label" data-i18n="quickOptReset">Сбрасывать фон, шрифты и цвет текста</span>
+        <input type="checkbox" class="rk-switch-input" id="opt-quick-reset">
+      </label>
+      <label class="rk-switch-row">
+        <span class="rk-switch-label" data-i18n="quickOptImages">Удалять картинки (ссылки остаются)</span>
+        <input type="checkbox" class="rk-switch-input" id="opt-quick-images">
+      </label>
       <button type="button" class="rukopis-btn rk-btn-primary" onclick="runDoctor('doctorQuickClean', this, true)">
         <span data-i18n="doctorQuickBtn">🩺 Вылечить всё</span>
       </button>
@@ -912,7 +938,15 @@
         <span class="rk-doc-icon">🧹</span>
         <span class="rk-doc-btn-body">
           <span class="rk-doc-btn-title" data-i18n="docResetTitle">Сбросить фон и чужие шрифты</span>
-          <span class="rk-doc-btn-sub" data-i18n="docResetSub">Снимает заливку и шрифт, сохраняя B/I и ссылки</span>
+          <span class="rk-doc-btn-sub" data-i18n="docResetSub">Снимает заливку, шрифт и цвет текста, сохраняя B/I и ссылки</span>
+        </span>
+      </button>
+
+      <button type="button" class="rukopis-btn rk-doctor-btn" onclick="runDoctor('doctorRemoveImages', this, false)">
+        <span class="rk-doc-icon">🖼️</span>
+        <span class="rk-doc-btn-body">
+          <span class="rk-doc-btn-title" data-i18n="docImgTitle">Убрать картинки</span>
+          <span class="rk-doc-btn-sub" data-i18n="docImgSub">Удаляет изображения и пустые строки, сохраняя ссылки</span>
         </span>
       </button>
     </div>
@@ -922,17 +956,17 @@
   <div class="rk-panel" id="tab-settings">
     <div class="rk-flat-section">
       <p class="rk-section-title" data-i18n="fmtTitle">Форматирование</p>
-      <p class="rk-hint" data-i18n="fmtHint">Форматирует весь документ (текст, заголовки и поля) под выбранный стандарт.</p>
+      <p class="rk-hint" data-i18n="fmtHint">Форматирует активную вкладку (текст, заголовки и поля) под выбранный стандарт.</p>
       <button type="button" class="rukopis-btn rukopis-btn-full" onclick="runPreset('manuscript', this)" data-i18n="presetManuscript">Издательство / Manuscript (Times 12pt)</button>
       <button type="button" class="rukopis-btn rukopis-btn-full" onclick="runPreset('book', this)" data-i18n="presetBook">Книга / Book (Georgia 11pt)</button>
-      <button type="button" class="rukopis-btn rukopis-btn-full" onclick="runPreset('web', this)" data-i18n="presetWeb">Веб / Light Novel (Arial 12pt)</button>
+      <button type="button" class="rukopis-btn rukopis-btn-full" onclick="runPreset('web', this)" data-i18n="presetWeb">Веб / Light Novel (Inter 11pt)</button>
       <button type="button" class="rukopis-btn rukopis-btn-full" onclick="runPreset('academic', this)" data-i18n="presetAcademic">Научная / Academic (ГОСТ / APA)</button>
-      <button type="button" class="rukopis-btn rukopis-btn-full" onclick="runPreset('screenplay', this)" data-i18n="presetScreenplay">Сценарий / Screenplay (Courier 12pt)</button>
+      <button type="button" class="rukopis-btn rukopis-btn-full" onclick="runPreset('screenplay', this)" data-i18n="presetScreenplay">Сценарий / Screenplay (Courier Prime 12pt)</button>
     </div>
 
     <div class="rk-flat-section">
       <p class="rk-section-title" data-i18n="dlgTitle">Оформление диалогов</p>
-      <p class="rk-hint" data-i18n="dlgHint">Применяется к выделенному тексту в документе.</p>
+      <p class="rk-hint" data-i18n="dlgHint">Применяется к выделению или ко всей активной вкладке.</p>
       <button type="button" class="rukopis-btn rukopis-btn-full" onclick="runDialogues('ru', this)" data-i18n="dlgRu">🇷🇺 Русская система (— Реплика)</button>
       <button type="button" class="rukopis-btn rukopis-btn-full" onclick="runDialogues('en', this)" data-i18n="dlgEn">🇬🇧 English style (“Quote”)</button>
     </div>
@@ -969,6 +1003,7 @@
 
   <div class="rk-footer-status">
     <span id="status">Готово</span>
+    <span id="app-version" class="rk-version">v1.4</span>
   </div>
 
   <script>
@@ -1002,7 +1037,11 @@
         mdOptFrontmatterSub: 'title, created, source: Google Docs',
         doctorScopeHint: 'Применяется к выделенному тексту, а если ничего не выделено — ко всей активной вкладке.',
         doctorQuickTitle: 'Комплексная уборка',
-        doctorQuickDesc: '1) Сжимает пустые строки  2) Чистит пробелы  3) Кавычки «» и тире —',
+        doctorQuickDesc: 'Пустые строки, пробелы, типографика («», —, …) + опции ниже:',
+        quickOptMd: 'Очищать Markdown (###, **, *, списки, таблицы)',
+        quickOptReset: 'Сбрасывать фон, шрифты и цвет текста',
+        quickOptImages: 'Удалять картинки (ссылки остаются)',
+        quickOptDlg: 'Лечить диалоги (по языку RU / EN)',
         doctorQuickBtn: '🩺 Вылечить всё',
         doctorToolsTitle: 'Точечные команды',
         docEmptyTitle: 'Убрать пустые строки',
@@ -1014,18 +1053,20 @@
         docTypoTitle: 'Типографика (кавычки и тире)',
         docTypoSub: 'Прямые "" → «», дефис " - " → —',
         docMdTitle: 'Очистить от Markdown (ИИ)',
-        docMdSub: 'Убирает **, __, `, а ### → заголовки Docs',
-        docResetTitle: 'Сбросить фон и чужие шрифты',
-        docResetSub: 'Снимает заливку и шрифт, сохраняя B/I и ссылки',
+        docMdSub: 'Убирает **, *, ~~, `, >, списки, ---, таблицы и ###',
+        docResetTitle: 'Сбросить фон, шрифты и цвет',
+        docResetSub: 'Снимает заливку, шрифт и цвет текста, сохраняя B/I и ссылки',
+        docImgTitle: 'Убрать картинки',
+        docImgSub: 'Удаляет изображения и пустые строки, сохраняя ссылки',
         fmtTitle: 'Форматирование',
-        fmtHint: 'Форматирует весь документ (текст, заголовки и поля) под выбранный стандарт.',
+        fmtHint: 'Форматирует активную вкладку (текст, заголовки и поля) под выбранный стандарт.',
         presetManuscript: 'Издательство (Times 12pt)',
         presetBook: 'Книга (Georgia 11pt)',
-        presetWeb: 'Веб / Light Novel (Arial 12pt)',
+        presetWeb: 'Веб / Light Novel (Inter 11pt)',
         presetAcademic: 'Научная (ГОСТ / APA)',
-        presetScreenplay: 'Сценарий (Courier 12pt)',
+        presetScreenplay: 'Сценарий (Courier Prime 12pt)',
         dlgTitle: 'Оформление диалогов',
-        dlgHint: 'Применяется к выделенному тексту в документе.',
+        dlgHint: 'Применяется к выделению или ко всей активной вкладке.',
         dlgRu: '🇷🇺 Русская система (— Реплика)',
         dlgEn: '🇬🇧 English style (“Quote”)',
         bibTitle: 'Источники и Список литературы',
@@ -1046,7 +1087,9 @@
         presetApplied: 'Пресет «{0}» применён ({1} абз.).',
         selectTextFirst: 'Выделите фрагмент текста в документе.',
         cursorFirst: 'Поставьте курсор в абзац или выделите текст.',
-        dialoguesApplied: 'Диалоги ({0}) применены.',
+        dialoguesApplied: 'Диалоги ({0}): исправлено {1} ({2}).',
+        dialoguesNone: 'Диалоги ({0}): правки не требуются ({1}).',
+        skippedCodeBlocks: 'Пропущен блок кода Google Docs ({0}). Вставьте текст через Cmd/Ctrl+Shift+V.',
         noSources: 'Источники и ссылки не найдены.',
         sourcesFound: 'Найдено источников: {0}',
         exported: 'Скачано: {0} ({1})',
@@ -1089,7 +1132,11 @@
         mdOptFrontmatterSub: 'title, created, source: Google Docs',
         doctorScopeHint: 'Applies to selected text, or to the entire active tab when nothing is selected.',
         doctorQuickTitle: 'Quick Clean',
-        doctorQuickDesc: '1) Collapse blank lines  2) Clean spaces  3) Smart quotes & em-dashes',
+        doctorQuickDesc: 'Blank lines, spaces, typography + options below:',
+        quickOptMd: 'Strip AI Markdown (###, **, *, lists, tables)',
+        quickOptReset: 'Reset background, fonts & text color',
+        quickOptImages: 'Remove images (keep links)',
+        quickOptDlg: 'Fix dialogues (active RU / EN style)',
         doctorQuickBtn: '🩺 Quick Clean',
         doctorToolsTitle: 'Targeted Fixes',
         docEmptyTitle: 'Remove empty lines',
@@ -1101,18 +1148,20 @@
         docTypoTitle: 'Typography (quotes & dashes)',
         docTypoSub: 'Straight "" → smart quotes, " - " → —',
         docMdTitle: 'Strip AI Markdown',
-        docMdSub: 'Removes **, __, `, converts ### → Headings',
-        docResetTitle: 'Clear background & fonts',
-        docResetSub: 'Resets highlights/fonts, keeps B/I & links',
+        docMdSub: 'Strips **, *, ~~, `, >, lists, ---, tables & ###',
+        docResetTitle: 'Clear background, fonts & color',
+        docResetSub: 'Resets highlights, fonts & text color, keeps B/I & links',
+        docImgTitle: 'Remove images',
+        docImgSub: 'Deletes images & leftover empty lines, keeps links',
         fmtTitle: 'Formatting',
-        fmtHint: 'Formats body text, headings, and page margins to the chosen standard.',
+        fmtHint: 'Formats body text, headings, and margins of the active tab to the chosen standard.',
         presetManuscript: 'Manuscript (Times 12pt)',
         presetBook: 'Book (Georgia 11pt)',
-        presetWeb: 'Web / Light Novel (Arial 12pt)',
+        presetWeb: 'Web / Light Novel (Inter 11pt)',
         presetAcademic: 'Academic (APA / GOST)',
-        presetScreenplay: 'Screenplay (Courier 12pt)',
+        presetScreenplay: 'Screenplay (Courier Prime 12pt)',
         dlgTitle: 'Dialogue Formatting',
-        dlgHint: 'Applies to selected text in the document.',
+        dlgHint: 'Applies to selection, or to the entire active tab.',
         dlgRu: '🇷🇺 Russian style (— Quote)',
         dlgEn: '🇬🇧 English style (“Quote”)',
         bibTitle: 'Sources & Bibliography',
@@ -1133,7 +1182,9 @@
         presetApplied: 'Preset "{0}" applied ({1} blocks).',
         selectTextFirst: 'Select a text range in the document first.',
         cursorFirst: 'Place cursor in a paragraph or select text.',
-        dialoguesApplied: 'Dialogues ({0}) formatted.',
+        dialoguesApplied: 'Dialogues ({0}): {1} updated ({2}).',
+        dialoguesNone: 'Dialogues ({0}): no changes needed ({1}).',
+        skippedCodeBlocks: 'Skipped Google Docs code block ({0}). Paste via Cmd/Ctrl+Shift+V.',
         noSources: 'No sources or citations found.',
         sourcesFound: 'Sources found: {0}',
         exported: 'Downloaded: {0} ({1})',
@@ -1380,6 +1431,26 @@
       }
     }
 
+    function formatDoctorStatus(res, fixedKey, cleanKey, extraArg) {
+      const scopeText = res && res.scope === 'selection' ? tr('scopeSelection') : tr('scopeBody');
+      const count = res && typeof res.fixes === 'number' ? res.fixes : 0;
+      const skipped = res && typeof res.skippedUnsupported === 'number' ? res.skippedUnsupported : 0;
+
+      if (count === 0 && skipped > 0) {
+        return tr('skippedCodeBlocks', skipped);
+      }
+      let msg;
+      if (extraArg) {
+        msg = count > 0 ? tr(fixedKey, extraArg, count, scopeText) : tr(cleanKey, extraArg, scopeText);
+      } else {
+        msg = count > 0 ? tr(fixedKey, count, scopeText) : tr(cleanKey, scopeText);
+      }
+      if (skipped > 0) {
+        msg += ' ' + tr('skippedCodeBlocks', skipped);
+      }
+      return msg;
+    }
+
     function runDoctor(fnName, btnEl, passLang) {
       if (isBusy) return;
       const busyMsg = fnName === 'doctorQuickClean' ? tr('busyClean') : tr('busyAction');
@@ -1387,11 +1458,9 @@
 
       const runner = google.script.run
         .withSuccessHandler((res) => {
-          const scopeText = res && res.scope === 'selection' ? tr('scopeSelection') : tr('scopeBody');
-          const count = res && typeof res.fixes === 'number' ? res.fixes : 0;
-          const doneMsg = count > 0 ? tr('doctorFixed', count, scopeText) : tr('doctorCleanNone', scopeText);
+          const doneMsg = formatDoctorStatus(res, 'doctorFixed', 'doctorCleanNone');
           setBusy(false, doneMsg, null, true);
-          if (res && res.structureChanged || fnName === 'doctorQuickClean' || fnName === 'doctorRemoveEmptyLines' || fnName === 'doctorSoftBreaksToParagraphs') {
+          if ((res && res.structureChanged) || fnName === 'doctorQuickClean' || fnName === 'doctorRemoveEmptyLines' || fnName === 'doctorSoftBreaksToParagraphs') {
             loadStructure();
           }
         })
@@ -1399,7 +1468,18 @@
           setBusy(false, tr('errorPrefix', err.message || err), null, true);
         });
 
-      if (passLang) {
+      if (fnName === 'doctorQuickClean') {
+        const mdEl = document.getElementById('opt-quick-md');
+        const dlgEl = document.getElementById('opt-quick-dlg');
+        const resetEl = document.getElementById('opt-quick-reset');
+        const imgEl = document.getElementById('opt-quick-images');
+        runner.doctorQuickClean(currentLang, {
+          removeImages: imgEl ? imgEl.checked : false,
+          cleanMarkdown: mdEl ? mdEl.checked : true,
+          fixDialogues: dlgEl ? dlgEl.checked : false,
+          resetStyle: resetEl ? resetEl.checked : false
+        });
+      } else if (passLang) {
         runner[fnName](currentLang);
       } else {
         runner[fnName]();
@@ -1424,11 +1504,11 @@
       setBusy(true, tr('busyDialogues'), btnEl);
       google.script.run
         .withSuccessHandler((res) => {
-          if (!res.ok) {
-            setBusy(false, tr('selectTextFirst'), null, true);
-            return;
+          const doneMsg = formatDoctorStatus(res, 'dialoguesApplied', 'dialoguesNone', lang.toUpperCase());
+          setBusy(false, doneMsg, null, true);
+          if (res && res.structureChanged) {
+            loadStructure();
           }
-          setBusy(false, tr('dialoguesApplied', lang.toUpperCase()), null, true);
         })
         .withFailureHandler((err) => {
           setBusy(false, tr('errorPrefix', err.message || err), null, true);
@@ -1554,7 +1634,7 @@
         .setSelectionHeading(level);
     }
 
-    function runShiftHeading(tabId, startIndex, delta) {
+    function runShiftHeading(tabId, startIndex, delta, expectedTitle) {
       if (isBusy) return;
       setBusy(true, tr('busyHeading'));
       google.script.run
@@ -1567,8 +1647,9 @@
         })
         .withFailureHandler((err) => {
           setBusy(false, tr('errorPrefix', err.message || err), null, true);
+          loadStructure();
         })
-        .shiftHeadingLevel(tabId, startIndex, delta);
+        .shiftHeadingLevel(tabId, startIndex, delta, expectedTitle);
     }
 
     function clearDropHighlights() {
@@ -1607,7 +1688,7 @@
           if (!dragState) return;
           const src = dragState;
           dragState = null;
-          runMoveSection(src.tabId, src.startIndex, src.endIndex, tab.tabId, null);
+          runMoveSection(src.tabId, src.startIndex, src.endIndex, tab.tabId, null, src.title, null);
         });
         block.appendChild(tabRow);
 
@@ -1634,7 +1715,7 @@
           }
           promoteBtn.addEventListener('click', (e) => {
             e.stopPropagation();
-            runShiftHeading(tab.tabId, h.startIndex, -1);
+            runShiftHeading(tab.tabId, h.startIndex, -1, h.title);
           });
 
           const demoteBtn = document.createElement('button');
@@ -1647,7 +1728,7 @@
           }
           demoteBtn.addEventListener('click', (e) => {
             e.stopPropagation();
-            runShiftHeading(tab.tabId, h.startIndex, 1);
+            runShiftHeading(tab.tabId, h.startIndex, 1, h.title);
           });
 
           actions.appendChild(promoteBtn);
@@ -1667,7 +1748,8 @@
             dragState = {
               tabId: tab.tabId,
               startIndex: h.startIndex,
-              endIndex: h.endIndex
+              endIndex: h.endIndex,
+              title: h.title
             };
             row.classList.add('dragging');
             e.dataTransfer.effectAllowed = 'move';
@@ -1695,7 +1777,7 @@
             if (!dragState) return;
             const src = dragState;
             dragState = null;
-            runMoveSection(src.tabId, src.startIndex, src.endIndex, tab.tabId, h.startIndex);
+            runMoveSection(src.tabId, src.startIndex, src.endIndex, tab.tabId, h.startIndex, src.title, h.title);
           });
 
           block.appendChild(row);
@@ -1705,7 +1787,7 @@
       });
     }
 
-    function runMoveSection(srcTabId, startIdx, endIdx, dstTabId, insertIdx) {
+    function runMoveSection(srcTabId, startIdx, endIdx, dstTabId, insertIdx, expectedTitle, targetExpectedTitle) {
       setBusy(true, tr('busyMove'));
       google.script.run
         .withSuccessHandler((res) => {
@@ -1716,7 +1798,7 @@
           setBusy(false, tr('moveError', err.message || err), null, true);
           loadStructure();
         })
-        .moveSection(srcTabId, startIdx, endIdx, dstTabId, insertIdx);
+        .moveSection(srcTabId, startIdx, endIdx, dstTabId, insertIdx, expectedTitle, targetExpectedTitle);
     }
 
     function loadStructure(btnEl) {
@@ -1730,6 +1812,10 @@
             if (!localStorage.getItem(STORAGE_LANG_KEY) && res && typeof res.isRu === 'boolean') {
               currentLang = res.isRu ? 'ru' : 'en';
               applyLanguageUI();
+            }
+            if (res && res.version) {
+              const verEl = document.getElementById('app-version');
+              if (verEl) verEl.textContent = res.version;
             }
             if (res && res.mdPrefs) {
               if (localStorage.getItem(STORAGE_MD_INDEX_KEY) === null && typeof res.mdPrefs.includeIndex === 'boolean') {

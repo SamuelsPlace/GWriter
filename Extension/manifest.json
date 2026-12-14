@@ -1,7 +1,8 @@
 {
   "manifest_version": 3,
   "name": "__MSG_extName__",
-  "version": "0.2.6",
+  "version": "0.2.23",
+  "minimum_chrome_version": "105",
   "description": "__MSG_extDesc__",
   "default_locale": "en",
   "icons": {
@@ -10,7 +11,21 @@
     "48": "icons/48.png",
     "128": "icons/128.png"
   },
+  "action": {
+    "default_title": "__MSG_extName__",
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icons/16.png",
+      "32": "icons/32.png",
+      "48": "icons/48.png",
+      "128": "icons/128.png"
+    }
+  },
   "permissions": ["storage"],
+  "host_permissions": [
+    "https://docs.google.com/document/*",
+    "https://*.googleusercontent.com/*"
+  ],
   "background": {
     "service_worker": "background.js"
   },
@@ -21,7 +36,7 @@
         "https://docs.google.com/document/u/*/d/*"
       ],
       "css": ["styles.css"],
-      "js": ["content.js"],
+      "js": ["tooltip.js", "content.js"],
       "run_at": "document_idle"
     }
   ]

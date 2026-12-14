@@ -1,0 +1,206 @@
+{
+  "extName": {
+    "message": "GWriter: Google 문서 집중 쓰기 모드"
+  },
+  "extDesc": {
+    "message": "Google 문서를 방해 없는 집필 공간으로 바꾸세요. 집중 모드, 제목 구조 탐색, 실시간 글자 수 통계, 타자기 스크롤, 기계식 키보드 타건음을 지원합니다."
+  },
+  "panelToggleBtn": {
+    "message": "GWriter"
+  },
+  "panelToggleTip": {
+    "message": "GWriter 패널 열기 또는 접기"
+  },
+  "focusBtn": {
+    "message": "집중 모드"
+  },
+  "focusTip": {
+    "message": "집중 모드 시작 (Google 문서 UI 숨기기)"
+  },
+  "exitBtn": {
+    "message": "종료"
+  },
+  "exitTip": {
+    "message": "집중 모드 종료 (Esc)"
+  },
+  "addTabBtn": {
+    "message": "+ 탭"
+  },
+  "addTabTip": {
+    "message": "새 문서 탭 만들기"
+  },
+  "addH1Btn": {
+    "message": "+H1"
+  },
+  "addH2Btn": {
+    "message": "+H2"
+  },
+  "addH3Btn": {
+    "message": "+H3"
+  },
+  "addH1Tip": {
+    "message": "제목 1 서식 적용"
+  },
+  "addH2Tip": {
+    "message": "제목 2 서식 적용"
+  },
+  "addH3Tip": {
+    "message": "제목 3 서식 적용"
+  },
+  "structureTitle": {
+    "message": "문서 구조"
+  },
+  "structureTip": {
+    "message": "문서 탭 및 제목 개요 탐색"
+  },
+  "refreshTreeTitle": {
+    "message": "문서 구조 새로고침"
+  },
+  "collapseTabTitle": {
+    "message": "이 탭 접기 또는 펼치기"
+  },
+  "initStructureBtn": {
+    "message": "✨ 원고 탭 연결"
+  },
+  "initStructureTitle": {
+    "message": "기본 탭 이름을 'Manuscript'로 변경"
+  },
+  "folderManuscript": {
+    "message": "Manuscript"
+  },
+  "exportTitle": {
+    "message": "내보내기"
+  },
+  "exportScopeTab": {
+    "message": "현재 탭"
+  },
+  "exportScopeH1": {
+    "message": "현재 H1"
+  },
+  "exportScopeH2": {
+    "message": "현재 H2"
+  },
+  "exportScopeH3": {
+    "message": "현재 H3"
+  },
+  "exportScopeTip": {
+    "message": "내보내기 범위 선택: 현재 탭 전체 또는 현재 제목 섹션"
+  },
+  "exportMdTip": {
+    "message": "Markdown 다운로드 (Alt+클릭 시 클립보드 복사)"
+  },
+  "exportTabOnlyTip": {
+    "message": "현재 탭 전체 선택 시에만 사용 가능"
+  },
+  "statusCopiedMarkdown": {
+    "message": "'$1' Markdown이 클립보드에 복사되었습니다"
+  },
+  "statusMarkdownEmpty": {
+    "message": "Markdown으로 내보낼 텍스트를 가져올 수 없습니다"
+  },
+  "exportDocx": {
+    "message": ".docx"
+  },
+  "exportRtf": {
+    "message": ".rtf"
+  },
+  "exportMd": {
+    "message": ".md"
+  },
+  "exportBtnTip": {
+    "message": "현재 활성 탭을 $1 형식으로 깔끔하게 내보내기"
+  },
+  "statsLabel": {
+    "message": "글자 수 통계"
+  },
+  "statsTip": {
+    "message": "클릭하여 전환: 단어 수 → 글자 수 → 숨기기 (드래그 시 선택 영역 계산)"
+  },
+  "hudTheme": {
+    "message": "테마"
+  },
+  "themeTip": {
+    "message": "다크 테마와 라이트 테마 전환"
+  },
+  "hudTypewriter": {
+    "message": "타자기 모드"
+  },
+  "typewriterTip": {
+    "message": "입력 중인 줄을 화면 중앙에 고정"
+  },
+  "hudSound": {
+    "message": "타건음"
+  },
+  "soundTip": {
+    "message": "기계식 키보드 타건음 켜기/끄기"
+  },
+  "focusStatsWords": {
+    "message": "글자 수 통계: $1단어"
+  },
+  "focusStatsChars": {
+    "message": "글자 수 통계: $1자"
+  },
+  "focusStatsSelectionWords": {
+    "message": "글자 수 통계: $1단어 (선택됨)"
+  },
+  "focusStatsSelectionChars": {
+    "message": "글자 수 통계: $1자 (선택됨)"
+  },
+  "wordsShort": {
+    "message": "$1단어"
+  },
+  "statusReady": {
+    "message": "준비 완료"
+  },
+  "statusClickDoc": {
+    "message": "먼저 문서 본문을 클릭하세요"
+  },
+  "statusStructureReady": {
+    "message": "문서 구조가 이미 설정되었습니다"
+  },
+  "statusExporting": {
+    "message": "활성 탭 내보내기 준비 중..."
+  },
+  "statusTabAdded": {
+    "message": "새 탭을 추가했습니다"
+  },
+  "statusAddTabNotFound": {
+    "message": "탭 추가 버튼을 찾을 수 없습니다"
+  },
+  "statusHeadingAdded": {
+    "message": "제목 H$1 서식을 적용했습니다"
+  },
+  "statusTabRenamed": {
+    "message": "탭 이름을 '$1'(으)로 변경했습니다"
+  },
+  "statusNoDefaultTab": {
+    "message": "사용자 지정 탭 이름을 유지했습니다"
+  },
+  "statusEmptyTree": {
+    "message": "감지된 탭이나 제목이 아직 없습니다"
+  },
+  "statusExportStarted": {
+    "message": "'$1' 내보내기를 시작했습니다"
+  },
+  "statusExportMenuNotFound": {
+    "message": "'파일 → 다운로드' 메뉴를 열 수 없습니다"
+  },
+  "statusExportError": {
+    "message": "내보내기 오류: $1"
+  },
+  "popupConnected": {
+    "message": "현재 Google 문서와 연결됨"
+  },
+  "popupOpenDocHint": {
+    "message": "집중 모드와 제목 도구를 사용하려면 Google 문서 탭을 열어주세요"
+  },
+  "popupSectionFocus": {
+    "message": "집중 환경"
+  },
+  "popupSectionHeadings": {
+    "message": "빠른 제목"
+  },
+  "popupShortcutHint": {
+    "message": "집중 모드 전환: Alt+Shift+F"
+  }
+}

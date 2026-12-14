@@ -5,29 +5,59 @@
   "extDesc": {
     "message": "Turn your Google Docs into a clean writing tool: switch on Focus Mode and manage your manuscript structure on the fly."
   },
-  "collapsePanel": {
-    "message": "Collapse panel"
+  "panelToggleBtn": {
+    "message": "GWriter"
   },
-  "expandPanel": {
-    "message": "Expand panel"
+  "panelToggleTip": {
+    "message": "Expand or collapse GWriter panel"
   },
-  "collapseTabTitle": {
-    "message": "Collapse / expand tab"
+  "focusBtn": {
+    "message": "Focus"
   },
-  "refreshTreeTitle": {
-    "message": "Refresh structure and word count"
+  "focusTip": {
+    "message": "Enter Focus Mode (hide Google Docs UI)"
+  },
+  "exitBtn": {
+    "message": "Exit"
+  },
+  "exitTip": {
+    "message": "Exit Focus Mode (Esc)"
   },
   "addTabBtn": {
     "message": "+ Tab"
   },
+  "addTabTip": {
+    "message": "Create new document tab"
+  },
   "addH1Btn": {
-    "message": "+ H1"
+    "message": "+H1"
   },
   "addH2Btn": {
-    "message": "+ H2"
+    "message": "+H2"
   },
   "addH3Btn": {
-    "message": "+ H3"
+    "message": "+H3"
+  },
+  "addH1Tip": {
+    "message": "Format line as Heading 1"
+  },
+  "addH2Tip": {
+    "message": "Format line as Heading 2"
+  },
+  "addH3Tip": {
+    "message": "Format line as Heading 3"
+  },
+  "structureTitle": {
+    "message": "Structure"
+  },
+  "structureTip": {
+    "message": "Navigate document tabs and headings"
+  },
+  "refreshTreeTitle": {
+    "message": "Refresh structure"
+  },
+  "collapseTabTitle": {
+    "message": "Collapse or expand this tab"
   },
   "initStructureBtn": {
     "message": "✨ Sync Manuscript"
@@ -39,10 +69,34 @@
     "message": "Manuscript"
   },
   "exportTitle": {
-    "message": "Export (Clean)"
+    "message": "Export"
   },
-  "exportHint": {
-    "message": "Downloads the “Manuscript” tab via Google Docs menu."
+  "exportScopeTab": {
+    "message": "Current Tab"
+  },
+  "exportScopeH1": {
+    "message": "Current H1"
+  },
+  "exportScopeH2": {
+    "message": "Current H2"
+  },
+  "exportScopeH3": {
+    "message": "Current H3"
+  },
+  "exportScopeTip": {
+    "message": "Select export scope: active tab or current heading section"
+  },
+  "exportMdTip": {
+    "message": "Download Markdown (Alt+Click to copy to clipboard)"
+  },
+  "exportTabOnlyTip": {
+    "message": "Available only for Current Tab"
+  },
+  "statusCopiedMarkdown": {
+    "message": "Copied “$1” Markdown to clipboard"
+  },
+  "statusMarkdownEmpty": {
+    "message": "Could not extract text for Markdown"
   },
   "exportDocx": {
     "message": ".docx"
@@ -50,26 +104,35 @@
   "exportRtf": {
     "message": ".rtf"
   },
-  "exportTxt": {
-    "message": ".txt"
-  },
   "exportMd": {
     "message": ".md"
+  },
+  "exportBtnTip": {
+    "message": "Clean export of the active tab in $1 format"
+  },
+  "statsLabel": {
+    "message": "Stats"
+  },
+  "statsTip": {
+    "message": "Click to cycle: Words → Characters → Hide (counts selection when highlighted)"
   },
   "hudTheme": {
     "message": "Theme"
   },
+  "themeTip": {
+    "message": "Switch between Dark and Light Focus theme"
+  },
   "hudTypewriter": {
     "message": "Typewriter"
   },
+  "typewriterTip": {
+    "message": "Keep active typing line centered on screen"
+  },
   "hudSound": {
-    "message": "Sound"
+    "message": "Key Sounds"
   },
-  "hudSoundTitle": {
-    "message": "Keystroke sounds"
-  },
-  "hudExit": {
-    "message": "Exit (Esc)"
+  "soundTip": {
+    "message": "Toggle live mechanical keyboard sounds"
   },
   "focusStatsWords": {
     "message": "Stats: $1 words"
@@ -83,17 +146,11 @@
   "focusStatsSelectionChars": {
     "message": "Stats: $1 chars (selected)"
   },
-  "focusStatsTitle": {
-    "message": "Click to cycle: words / chars / hide"
-  },
-  "statusReady": {
-    "message": "Ready"
-  },
   "wordsShort": {
     "message": "$1 w."
   },
-  "wordsTotalTitle": {
-    "message": "Words in active tab"
+  "statusReady": {
+    "message": "Ready"
   },
   "statusClickDoc": {
     "message": "Click inside the document first"
@@ -130,5 +187,20 @@
   },
   "statusExportError": {
     "message": "Export error: $1"
+  },
+  "popupConnected": {
+    "message": "Connected to active Google Doc"
+  },
+  "popupOpenDocHint": {
+    "message": "Open a Google Docs document tab for live Focus Mode and heading controls"
+  },
+  "popupSectionFocus": {
+    "message": "Focus Environment"
+  },
+  "popupSectionHeadings": {
+    "message": "Quick Headings"
+  },
+  "popupShortcutHint": {
+    "message": "Toggle Focus: Alt+Shift+F"
   }
 }
